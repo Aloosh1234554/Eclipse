@@ -143,6 +143,7 @@ async def test_oauth_and_guild_routes(tmp_path):
         is_ready=lambda: True,
         get_guild=lambda gid: guild if gid == 42 else None,
         latency=0.1,
+        music=Obj(stop=AsyncMock()),
         tickets=Obj(deploy=AsyncMock(return_value="https://discord.com/channels/42/24/91")),
     )
 
@@ -204,7 +205,15 @@ async def test_oauth_and_guild_routes(tmp_path):
             assert (await client.patch(path + "/tickets", json=ticket)).status_code == 200
             assert (await client.post(path + "/panel?revision=2")).status_code == 200
             assert (await client.post(path + "/panel?revision=2")).status_code == 429
+            settings = {"revision": 2, "values": {"channel": "25", "enabled": True}}
+            assert (await client.patch(path + "/music", json=settings)).status_code == 422
+            settings["values"]["channel"] = "24"
+            updated = await client.patch(path + "/music", json=settings)
+            assert updated.status_code == 200
+            assert updated.json()["config"]["music"] == settings["values"]
+            bot.music.stop.assert_awaited_once_with(42)
             actor.guild_permissions = discord.Permissions.none()
+            assert (await client.patch(path + "/music", json=settings)).status_code == 403
             assert (await client.get(path)).status_code == 403
             assert (await client.patch(path + "/levels", json=patch)).status_code == 403
             assert (await client.post("/api/logout")).status_code == 200
@@ -289,7 +298,9 @@ async def test_discord_events_and_safe_roles(tmp_path):
     member.roles = []
     member.add_roles = AsyncMock()
     member.display_avatar.replace.return_value.read = AsyncMock(return_value=b"")
-    message = Obj(guild=guild, author=member, is_system=lambda: False, webhook_id=None)
+    message = Obj(
+        guild=guild, channel=channel, author=member, is_system=lambda: False, webhook_id=None
+    )
     async with Database(tmp_path / "events") as db:
         bot = Eclipse(None, db)
         cfg = Settings(

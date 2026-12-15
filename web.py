@@ -13,13 +13,14 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import Field, ValidationError
 
+from music import can_request
 from permissions import can_post, grantable, manager, private_log
-from settings import ROOT, Levels, Model, Tickets, Welcome
+from settings import ROOT, Levels, Model, Music, Tickets, Welcome
 from storage import Conflict, level
 
 API = "https://discord.com/api/v10"
 log = logging.getLogger(__name__)
-MODULES = {"welcome": Welcome, "tickets": Tickets, "levels": Levels}
+MODULES = {"welcome": Welcome, "tickets": Tickets, "levels": Levels, "music": Music}
 
 
 class Change(Model):
@@ -83,6 +84,11 @@ def options(guild, actor):
         c for c in guild.text_channels if c.permissions_for(actor).view_channel and can_post(c)
     ]
     return {
+        "musicChannels": [
+            {"id": str(c.id), "name": "# " + c.name}
+            for c in guild.text_channels
+            if c.permissions_for(actor).view_channel and can_request(c)
+        ],
         "channels": [
             {"id": str(c.id), "name": "# " + c.name, "private": private_log(c)} for c in channels
         ],
@@ -124,7 +130,19 @@ def validate(guild, actor, config, module, previous=None):
         and values == getattr(previous, module).model_copy(update={"enabled": False})
     ):
         return
-    if module == "tickets":
+    if module == "music":
+        if values.channel:
+            c = guild.get_channel(int(values.channel))
+            if not can_request(c) or not c.permissions_for(actor).view_channel:
+                raise HTTPException(
+                    422,
+                    "Choose a text channel you can see where Eclipse can send messages and embed links.",
+                )
+            if values.channel == config.tickets.log:
+                raise HTTPException(422, "Pick a music channel separate from the ticket log.")
+    elif module == "tickets":
+        if values.log and values.log == config.music.channel:
+            raise HTTPException(422, "Keep music and private ticket logs separate.")
         check_channel(values.panel, values.enabled)
         dest = check_channel(values.log, values.enabled)
         if dest and (not private_log(dest) or values.log == values.panel):
@@ -333,6 +351,8 @@ def create_app(bot, env, db, http):
                         attach_files=True,
                         embed_links=True,
                         read_message_history=True,
+                        connect=True,
+                        speak=True,
                         manage_roles=True,
                         manage_channels=True,
                     ).value,
@@ -404,6 +424,8 @@ def create_app(bot, env, db, http):
                 revision = await db.save(gid, cfg, rev)
             except Conflict as e:
                 raise HTTPException(409, "Refresh before saving.") from e
+            if module == "music" and before.music != cfg.music:
+                await bot.music.stop(gid)
             return {"config": cfg.model_dump(), "revision": revision}
 
     @app.post("/api/guilds/{gid}/panel")

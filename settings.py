@@ -58,6 +58,11 @@ class Module(Model):
     enabled: bool = False
 
 
+class Music(Module):
+    enabled: bool = True
+    channel: Snowflake | None = None
+
+
 class Welcome(Module):
     channel: Snowflake | None = None
     role: Snowflake | None = None
@@ -111,6 +116,7 @@ class Levels(Module):
 
 
 class Settings(Model):
+    music: Music = Field(default_factory=Music)
     welcome: Welcome = Field(default_factory=Welcome)
     tickets: Tickets = Field(default_factory=Tickets)
     levels: Levels = Field(default_factory=Levels)

@@ -19,13 +19,14 @@ const modules = {
   overview: ["Overview", "LayoutDashboard"],
   welcome: ["Welcome", "Hand", "Greet new members and assign roles."],
   tickets: ["Tickets", "Ticket", "Manage private support requests."],
+  music: ["Music", "Music2", "Play YouTube requests in voice chat."],
   levels: [
     "Levels",
     "ChartNoAxesCombined",
     "Reward activity with XP and roles.",
   ],
 };
-const keys = ["welcome", "tickets", "levels"];
+const keys = ["welcome", "tickets", "levels", "music"];
 const num = (n) => n.toLocaleString("en-US");
 const catNames = ["General Support", "Report", "VIP"];
 let me,
@@ -200,7 +201,7 @@ function overview() {
     })
     .join("")}</section>
   <div class="lower">
-    <section class="card modules"><div class="cardhead"><h2>Modules</h2><span>${keys.filter((k) => data.config[k].enabled).length} of 3 active</span></div>
+    <section class="card modules"><div class="cardhead"><h2>Modules</h2><span>${keys.filter((k) => data.config[k].enabled).length} of ${keys.length} active</span></div>
     ${keys
       .map(
         (key, i) => `<div class="module tint${i}">
@@ -226,7 +227,7 @@ function overview() {
 }
 function select(name, label, choices, value, required = false) {
   const missing = value && !choices.some((opt) => opt.id === value);
-  return `<label>${label}<select name="${name}" ${required ? "required" : ""}><option value="">${required ? "Select one" : "None"}</option>
+  return `<label>${label}<select name="${name}" ${required ? "required" : ""}><option value="">${required ? "Select one" : page === "music" ? "Automatic · #music" : "None"}</option>
     ${missing ? `<option selected value="${esc(value)}">Unavailable · ${esc(value)}</option>` : ""}
     ${choices.map((o) => `<option value="${o.id}" ${value === o.id ? "selected" : ""}>${esc(o.name)}</option>`).join("")}</select></label>`;
 }
@@ -258,6 +259,17 @@ function editor() {
       `<label>Welcome message<textarea name="message" maxlength="1000" required rows="5">${esc(cfg.message)}</textarea></label>
     <div class="flex gap-2 flex-wrap">${["user", "server", "count"].map((t) => `<button type="button" class="token" data-token="{${t}}">{${t}}</button>`).join("")}</div>`;
     help = `<h2>Message preview</h2><div class="mock"><strong> Eclipse <small>APP</small></strong><p id="preview" dir="auto"></p></div><p>Each greeting includes an animated banner with the member’s avatar and display name.</p>`;
+  } else if (page === "music") {
+    body =
+      select(
+        "channel",
+        "Song request channel",
+        data.musicChannels ?? data.channels,
+        cfg.channel,
+      ) +
+      "<p>Automatic mode uses a single text channel named #music. If that name is missing or duplicated, select a channel here. Each message in this channel becomes a request and earns no XP.</p>";
+    help =
+      "<h2>Play a song</h2><p>Join a voice channel, then send a song title or a YouTube link. No command needed.</p><p>Give Eclipse View Channel, Send Messages and Embed Links in the request channel, and Connect and Speak in voice.</p><p>Listeners can pause, resume, skip, view the queue and stop. Changing channels or switching music off clears the queue.</p>";
   } else if (page === "tickets") {
     body =
       select("panel", "Ticket panel channel", data.channels, cfg.panel) +
@@ -319,6 +331,8 @@ async function save(key, values) {
   if (demo) {
     const cfg = structuredClone(data.config);
     Object.assign(cfg[key], values);
+    if (cfg.music.channel && cfg.music.channel === cfg.tickets.log)
+      throw Error("Keep music separate from private ticket logs.");
     if (cfg.welcome.enabled && !cfg.welcome.channel)
       throw Error("Choose a welcome channel first.");
     if (

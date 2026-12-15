@@ -453,6 +453,10 @@ nav small {
   --color: #b497ff;
   --soft: #9360ff1f;
 }
+.tint3 {
+  --color: #ff92ad;
+  --soft: #ff679519;
+}
 .tint2 {
   --color: #56d9b1;
   --soft: #56d9b117;

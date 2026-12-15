@@ -10,7 +10,7 @@ Eclipse runs a Discord bot and a private server dashboard in a single Python 3.1
 2. Under **General Information**, copy **Application ID** as `CLIENT_ID`. Under **OAuth2**, copy or reset **Client Secret** as `CLIENT_SECRET`.
 3. Under **Bot**, create the bot if needed and use **Reset Token** to obtain `DISCORD_TOKEN`. Copy only the token, without a `Bot ` prefix. Keep both secrets in the host's secret manager. Never include them in a Git commit, screenshot, chat or client-side JS.
 4. Under **Bot → Privileged Gateway Intents**, enable **Server Members Intent** and **Message Content Intent**. Save. Eclipse uses them for member joins, current permissions, XP and transcript content. Verified applications may need Discord approval.
-5. Under **Installation**, enable Guild Install. Choose `bot` and `applications.commands` scopes. Give Eclipse **View Channels**, **Send Messages**, **Embed Links**, **Attach Files**, **Read Message History**, **Manage Channels** and **Manage Roles**. The permissions integer is `268553232`. Use the installation link to add it to your server. The dashboard's server picker also has an invite link.
+5. Under **Installation**, enable Guild Install. Choose `bot` and `applications.commands` scopes. Give Eclipse **View Channels**, **Send Messages**, **Embed Links**, **Attach Files**, **Read Message History**, **Manage Channels**, **Manage Roles**, **Connect** and **Speak**. The permissions integer is `271698960`. Use the installation link to add it to your server. The dashboard's server picker also has an invite link.
 6. In Discord's server role settings, move Eclipse above every role it will grant. Keep staff and privileged roles separate from member rewards. The bot does not need Administrator.
 7. Return to OAuth2 to add the live redirect after obtaining the host's domain in step 2.
 
@@ -79,13 +79,24 @@ Choose a server using the upper-left selector. Open a module, save its configura
 - Automatic roles require Manage Roles for the bot and the configuring manager, except the server owner. Both must outrank the role. Moderator roles, managed roles and the configured support role are excluded. Only use roles intended for all recipients. Check channel-specific permissions before making a role automatic.
 - The only slash commands are `/dashboard`, `/rank [member]` and `/leaderboard`. The overview polls every 30 seconds while visible. Seven-day activity covers today and the previous six UTC dates. Member count includes bots. Join activity counts human joins from installation onward.
 
+### Music requests
+
+Music runs under the existing bot and token. Use one text channel named `music` or select a request channel under **Dashboard → Music**. Automatic mode is enabled by default, including on upgrades. If a server already uses `#music` for conversation, disable the module or select another channel before using it. Automatic mode ignores missing and duplicate names. Private ticket logs are excluded. The bot sends song requests to YouTube, so keep the channel dedicated to requests.
+
+1. Give Eclipse View Channel, Send Messages and Embed Links in the request channel. Allow View Channel, Connect and Speak in the voice room. Existing installs can change the role or channel overrides without reinviting. Keep Message Content Intent enabled.
+2. Join a regular voice channel, then send a title in any language or one public YouTube video URL to the request channel. No command or API key is required. Title searches play the first result. Play only material you have permission to share.
+3. The bot joins your voice room and posts Arabic controls for pause/resume, skip, queue and stop. Only participants in that room can use them. Requests in that channel earn no XP. One session per server, up to 20 queued requests, five seconds between requests from one member during a session. Live streams, whole playlists and tracks over an hour are excluded.
+4. Requests are resolved just before playback. Leaving the voice room skips your pending requests. Playback ends when everyone leaves, on a stop, or when music settings change. The bot leaves after 75 seconds with nothing queued. Queues are held in memory and reset on restart.
+
+**Wispbyte** — keep `main.py`, Python 3.12 and `requirements.txt`. The first install downloads FFmpeg and Deno, so allow several hundred MB of free storage. No additional inbound port or local PC is needed. The host must allow outbound voice UDP, Discord voice encryption, HTTPS and child processes. The pinned packages include DAVE, PyNaCl, the YouTube extractor and JavaScript runtime. Some cloud IPs receive YouTube restrictions. If YouTube rejects a request, try another public video and check host network rules. If extraction changes upstream, update yt-dlp and its compatible dependencies, test, then redeploy. Do not paste login cookies or tokens into Discord.
+
 ## 5. Verify and monitor
 
 1. Request `https://YOUR-HOST/health`. A healthy service returns HTTP 200 and `{"status":"ok","discord":true,"database":true}`. Expect 503 while Discord connects or SQLite is unavailable. No secrets are exposed.
 2. In [UptimeRobot](https://uptimerobot.com/) create an HTTPS monitor for that URL. Select a five-minute interval if available, set an alert destination and test notifications. Follow your host's usage rules. Monitoring detects downtime. It cannot preserve storage, prevent all sleep or guarantee continuous service.
 3. In a test server, join with a second account, confirm the GIF and role, send messages and verify `/rank` and `/leaderboard`. Test ticket visibility from an unrelated account. Claim a ticket and export the HTML.
 4. Restart the service with the volume attached. Sign in again and confirm XP and settings persisted. Use the existing ticket buttons, close the ticket and verify the private log. Switch off a module and check that new events stop.
-5. Check Discord's permissions, the developer intents, outbound HTTPS/WebSocket connectivity and available disk space if the bot does not become ready. The host must allow Discord's API, CDN and gateway. Voice-library warnings are harmless for this bot.
+5. Check Discord's permissions, the developer intents, outbound HTTPS/WebSocket connectivity and available disk space if the bot does not become ready. The host must allow Discord's API, CDN and gateway. Music playback also requires outbound UDP to Discord voice servers and HTTPS to YouTube and its media CDN.
 
 ## Operations and security
 
@@ -140,6 +151,8 @@ Eclipse/
 ├── container_start.py
 ├── index.html
 ├── main.py
+├── music.py
+├── music_source.py
 ├── package-lock.json
 ├── package.json
 ├── permissions.py
@@ -172,6 +185,7 @@ Eclipse/
 │   └── title.woff2
 ├── tests/
 │   ├── test_browser.py
+│   ├── test_music.py
 │   └── test_system.py
 ├── ui/
 │   ├── icons.cjs

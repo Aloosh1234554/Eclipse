@@ -7,6 +7,7 @@ export const demoProfile = {
 };
 const initial = {
   config: {
+    music: { enabled: true, channel: null },
     welcome: {
       enabled: true,
       channel: "1",
@@ -36,9 +37,18 @@ const initial = {
   channelCount: 48,
   roleCount: 26,
   latency: 32,
-  channels: ["welcome", "help-desk", "ticket-logs", "level-ups", "general"].map(
-    (name, i) => ({ name: "# " + name, id: String(i + 1), private: i === 2 }),
-  ),
+  channels: [
+    "welcome",
+    "help-desk",
+    "ticket-logs",
+    "level-ups",
+    "general",
+    "music",
+  ].map((name, i) => ({
+    name: "# " + name,
+    id: String(i + 1),
+    private: i === 2,
+  })),
   roles: ["Member", "Support", "Cosmonaut", "Solar Elite", "Stargazer"].map(
     (name, i) => ({ name, id: String(i + 1), assignable: i !== 1 }),
   ),

@@ -4,6 +4,7 @@ import re
 import discord
 from discord import app_commands
 
+from music import MusicService, request_channel
 from permissions import grantable
 from storage import level
 from tickets import TicketService
@@ -26,6 +27,7 @@ class Eclipse(discord.Client):
         intents = discord.Intents.none()
         intents.guilds = True
         intents.members = True
+        intents.voice_states = True
         intents.guild_messages = True
         intents.message_content = True
         super().__init__(
@@ -34,6 +36,7 @@ class Eclipse(discord.Client):
         self.env = env
         self.db = db
         self.tickets = TicketService(self)
+        self.music = MusicService()
         self.tree = app_commands.CommandTree(
             self,
             allowed_contexts=app_commands.AppCommandContext(
@@ -69,7 +72,20 @@ class Eclipse(discord.Client):
                 except discord.HTTPException:
                     log.warning("Ticket lookup failed for %s", row[0])
 
+    async def close(self):
+        await self.music.close()
+        await super().close()
+
+    async def on_voice_state_update(self, member, before, after):
+        await self.music.voice_changed(member, before, after)
+
+    async def on_guild_remove(self, guild):
+        await self.music.stop(guild.id)
+
     async def on_guild_channel_delete(self, channel):
+        player = self.music.sessions.get(channel.guild.id)
+        if player and channel in (player.channel, player.room):
+            await self.music.stop(channel.guild.id)
         await self.db.remove_ticket(channel.id)
 
     async def give(self, member, role_id):
@@ -118,7 +134,17 @@ class Eclipse(discord.Client):
         ):
             return
         guild = message.guild
-        cfg = (await self.db.config(guild.id))[0].levels
+        settings, _ = await self.db.config(guild.id)
+        if (
+            settings.music.enabled
+            and isinstance(message.channel, discord.TextChannel)
+            and (settings.music.channel or message.channel.name == "music")
+            and str(message.channel.id) != settings.tickets.log
+            and request_channel(guild, settings.music) == message.channel
+        ):
+            await self.music.request(message)
+            return
+        cfg = settings.levels
         if not cfg.enabled:
             return
         xp = await self.db.award(guild.id, message.author.id, cfg)
