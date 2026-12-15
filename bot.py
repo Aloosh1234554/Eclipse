@@ -1,5 +1,6 @@
 import logging
 import re
+from importlib.util import find_spec
 
 import discord
 from discord import app_commands
@@ -57,6 +58,22 @@ class Eclipse(discord.Client):
 
     async def on_ready(self):
         log.info("Eclipse online in %d guilds", len(self.guilds))
+        missing = [
+            mod
+            for mod in ("yt_dlp", "yt_dlp_ejs", "deno", "imageio_ffmpeg")
+            if find_spec(mod) is None
+        ]
+        if not discord.voice_client.has_nacl:
+            missing.append("PyNaCl")
+        if not discord.voice_client.has_dave:
+            missing.append("davey")
+        if missing:
+            log.warning(
+                "Eclipse Music missing dependencies: %s. Install requirements.txt",
+                ", ".join(missing),
+            )
+        else:
+            log.info("Eclipse Music loaded | Voice libraries and media packages detected")
         for guild in self.guilds:
             if not guild.unavailable:
                 await self.reconcile(guild)
