@@ -1,0 +1,12 @@
+**
+!*.py
+!requirements.txt
+!index.html
+!static/
+!static/**
+!utils/
+!utils/*.py
+!licenses/
+!licenses/**
+**/__pycache__/
+preview.py

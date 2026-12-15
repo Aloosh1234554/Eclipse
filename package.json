@@ -1,0 +1,12 @@
+{
+  "devDependencies": {
+    "@fontsource-variable/manrope": "5.3.2",
+    "@fontsource-variable/space-grotesk": "5.3.1",
+    "lucide": "0.468.0",
+    "prettier": "3.10.3",
+    "tailwindcss": "3.4.17"
+  },
+  "scripts": {
+    "build": "node ui/icons.cjs && tailwindcss -i ui/style.css -o static/app.css --content \"./index.html,./static/*.js\" --minify"
+  }
+}
