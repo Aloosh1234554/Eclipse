@@ -1,15 +1,5 @@
 import { type StatusLevel, type StatusResponse } from "@testify/shared";
-import {
-	AlertTriangle,
-	CheckCircle2,
-	CircleHelp,
-	Clock,
-	Database,
-	ExternalLink,
-	Gauge,
-	Radio,
-	XCircle,
-} from "lucide-react";
+import { AlertTriangle, CheckCircle2, CircleHelp, Clock, Database, Gauge, Radio, XCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
 	Badge,
@@ -21,7 +11,6 @@ import {
 	Skeleton,
 	StatTile,
 } from "@/components/primitives";
-import { INLINE_TARGET } from "@/components/primitives/targetStyles";
 import { useBot } from "@/features/auth/useBot";
 import { RecentStrip } from "@/features/status/components/RecentStrip";
 import { UptimeStrip } from "@/features/status/components/UptimeStrip";
@@ -109,17 +98,6 @@ export function StatusPage(): React.JSX.Element {
 				{report.paused && <p className="text-warning text-sm">{t("status.paused")}</p>}
 				<p className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
 					<span>{t("status.version", { version: report.version })}</span>
-					{bot.data !== undefined && (
-						<a
-							href={`${bot.data.repositoryUrl}/releases`}
-							target="_blank"
-							rel="noreferrer"
-							className={cn(INLINE_TARGET, "text-accent gap-2 hover:underline")}
-						>
-							{t("owner.releases")}
-							<ExternalLink size={14} aria-hidden="true" />
-						</a>
-					)}
 				</p>
 				<p className="text-muted-foreground text-xs">{t("status.checkedAt", { time: clockTime(report.checkedAt) })}</p>
 			</Card>

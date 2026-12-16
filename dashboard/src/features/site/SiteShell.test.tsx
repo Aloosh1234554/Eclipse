@@ -11,7 +11,7 @@ beforeEach(() => {
 
 afterEach(async () => {
 	document.documentElement.removeAttribute("data-motion");
-	localStorage.removeItem("testify:locale");
+	localStorage.removeItem("eclipse:locale");
 	await i18next.changeLanguage("en");
 });
 
@@ -25,8 +25,9 @@ describe("the site's header", () => {
 
 		// Once in the header and once in the footer, both now in German.
 		expect(await screen.findAllByRole("link", { name: "Doku" })).toHaveLength(2);
-		expect(screen.getAllByRole("link", { name: "Quellcode" })).toHaveLength(2);
-		expect(localStorage.getItem("testify:locale")).toBe("de");
+		expect(screen.queryByRole("link", { name: "Quellcode" })).toBeNull();
+		expect(document.querySelector('a[href*="github.com"], a[href*="source-code"]')).toBeNull();
+		expect(localStorage.getItem("eclipse:locale")).toBe("de");
 	});
 
 	/** Theme and language belong to the reader, so the website reaches them without an account. */

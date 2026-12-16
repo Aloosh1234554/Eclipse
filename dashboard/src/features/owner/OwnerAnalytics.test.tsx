@@ -284,14 +284,11 @@ describe("the logs tab", () => {
 });
 
 describe("the runtime tab", () => {
-	/** A self-hosted bot that phones home on a timer is not something to ship by default. */
-	it("links the releases page rather than claiming to have checked", async () => {
+	it("shows the running version without sending the owner to a repository", async () => {
 		renderTab("runtime");
 
-		const link = await screen.findByRole("link", { name: /releases on github/i });
-
-		expect(link).toHaveAttribute("href", "https://github.com/Kkkermit/Testify/releases");
-		expect(screen.getByText(/never contacts a server to check/i)).toBeInTheDocument();
+		expect(await screen.findByText(/is running version/i)).toHaveTextContent("is running version v2.0.0");
+		expect(document.querySelector('a[href*="github.com"], a[href*="source-code"]')).toBeNull();
 	});
 });
 

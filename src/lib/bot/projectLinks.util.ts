@@ -1,11 +1,11 @@
-import { type ButtonBuilder } from "discord.js";
 import { instanceConfig } from "@config/instance";
-import { linkButton } from "@lib/discord/components.util";
+import { linkButton, row } from "@lib/discord/components.util";
 
-/** Source code, then Support unless the host has no support server, from the copy's own config. */
-export function projectLinkButtons(support = "سيرفر الدعم"): ButtonBuilder[] {
-	const { repository, supportServer } = instanceConfig();
-	const source = linkButton("المصدر الأصلي", repository);
-
-	return supportServer === null ? [source] : [source, linkButton(support, supportServer)];
+/** Discord rejects empty action rows. Offer only configured server setup and support actions. */
+export function projectLinkRows(setupUrl: string | null = null): ReturnType<typeof row>[] {
+	const { supportServer } = instanceConfig();
+	const buttons = [];
+	if (setupUrl) buttons.push(linkButton("إعداد السيرفر", setupUrl));
+	if (supportServer) buttons.push(linkButton("سيرفر الدعم", supportServer));
+	return buttons.length ? [row(...buttons)] : [];
 }

@@ -1,18 +1,15 @@
-import commandList from "@repo/docs/commands.md?raw";
-import { DEFAULT_PREFIX, inviteUrl } from "@testify/shared";
-import { ArrowRight } from "lucide-react";
+import ar from "@repo/assets/locales/commands/ar.json";
+import en from "@repo/assets/locales/commands/en.json";
+import { commandIsOff, DEFAULT_PREFIX, inviteUrl } from "@testify/shared";
 import { useMemo } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
 import { Button, Card, CARD_HEADING, SectionHeading, Skeleton } from "@/components/primitives";
-import { INLINE_TARGET } from "@/components/primitives/targetStyles";
 import { featureLook } from "@/config/features";
 import { useBot } from "@/features/auth/useBot";
 import { useMe } from "@/features/auth/useMe";
-import { withoutSwitchedOff } from "@/features/docs/commandList.utils";
 import { Composer } from "@/features/site/components/Composer";
-import { paletteFrom } from "@/features/site/composer.utils";
-import { FEATURES, SELF_HOST_STEPS } from "@/features/site/landing.content";
+import { FEATURES } from "@/features/site/landing.content";
 import { useFeaturesOff } from "@/features/site/useFeaturesOff";
 import { useSite } from "@/features/site/useSite";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -33,12 +30,22 @@ const PRIMARY_LINK = cn(
 const SECTION_TITLE = "font-display text-2xl leading-tight font-bold tracking-tight";
 
 export function LandingPage(): React.JSX.Element {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	usePageTitle(t("landing.pageTitle"));
 	const site = useSite();
 	const bot = useBot();
 	const featuresOff = useFeaturesOff();
-	const palette = useMemo(() => paletteFrom(withoutSwitchedOff(commandList, featuresOff)), [featuresOff]);
+	const palette = useMemo(
+		() =>
+			Object.entries(ar)
+				.filter(([name]) => !name.includes(" ") && !commandIsOff(featuresOff, name))
+				.map(([name, description]) => ({
+					name,
+					description:
+						i18n.resolvedLanguage === "ar" ? description : ((en as Record<string, string>)[name] ?? description),
+				})),
+		[featuresOff, i18n.resolvedLanguage],
+	);
 	const features = FEATURES.filter((card) => card.feature === undefined || !featuresOff.has(card.feature));
 	const name = bot.data?.name ?? rememberedBotName() ?? "";
 	const invite = bot.data === undefined ? null : inviteUrl(bot.data.id);
@@ -84,7 +91,7 @@ export function LandingPage(): React.JSX.Element {
 								</a>
 							)}
 							<Link to="/docs" className={SECONDARY}>
-								{t("landing.runYourOwn")}
+								{t("commands.title")}
 							</Link>
 						</div>
 					)}
@@ -116,39 +123,20 @@ export function LandingPage(): React.JSX.Element {
 				</ul>
 			</section>
 
-			<section aria-label={t("landing.openSource")} className="grid gap-4 py-10 lg:grid-cols-2">
-				<Card className="flex flex-col gap-4">
-					<h2 className={SECTION_TITLE}>{t("landing.selfHost.title")}</h2>
-					<p className="text-muted-foreground text-sm">{t("landing.selfHost.body")}</p>
-					<ol className="flex flex-col gap-2">
-						{SELF_HOST_STEPS.map((step, index) => (
-							<li key={step.slug}>
-								<Link
-									to={`/docs/${step.slug}`}
-									className={cn(INLINE_TARGET, "hover:text-accent group gap-3 text-sm font-medium")}
-								>
-									<span className="text-muted-foreground font-mono text-xs tabular-nums">{index + 1}</span>
-									{t(step.labelKey)}
-									<ArrowRight
-										size={14}
-										aria-hidden="true"
-										className="text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5"
-									/>
-								</Link>
-							</li>
+			<section className="border-border flex flex-wrap items-center justify-between gap-5 border-t pt-10">
+				<div className="flex flex-col gap-2">
+					<h2 className={SECTION_TITLE}>{t("help.commandsTitle")}</h2>
+					<div className="flex flex-wrap gap-2" dir="ltr">
+						{["/help", `${site.data?.defaultPrefix ?? DEFAULT_PREFIX}مساعدة`, "/server-info"].map((example) => (
+							<code key={example} className="bg-muted text-foreground rounded-chip px-3 py-1.5 text-sm">
+								{example}
+							</code>
 						))}
-					</ol>
-				</Card>
-
-				<Card className="flex flex-col gap-4">
-					<h2 className={SECTION_TITLE}>{t("landing.source.title")}</h2>
-					<p className="text-muted-foreground text-sm">
-						{t("landing.source.body", { version: site.data?.version ?? "" })}
-					</p>
-					<Link to="/source-code" className={cn(SECONDARY, "mt-auto self-start")}>
-						{t("landing.source.browse")}
-					</Link>
-				</Card>
+					</div>
+				</div>
+				<Link to="/docs" className={PRIMARY_LINK}>
+					{t("help.browseCommands")}
+				</Link>
 			</section>
 		</div>
 	);

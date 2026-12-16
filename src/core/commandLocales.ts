@@ -3,6 +3,7 @@ import { DISCORD_LOCALES, type TranslatedLanguage } from "@config/languages";
 import { type Command, type CommandOption, stringKey, subcommandsOf } from "@core/command";
 import { type ContextMenu, menuKey } from "@core/contextMenu";
 import { assetPath } from "@core/paths";
+import { ECLIPSE_ALIASES } from "@testify/shared";
 
 /** What a command shows in Discord's menus, in the languages filed under `assets/locales/commands`. */
 
@@ -56,39 +57,6 @@ export function localiserFor(translations: CommandTranslations): Localise {
 		return entries.length === 0 ? undefined : Object.fromEntries<string>(entries);
 	};
 }
-
-// Arabic shortcuts go through the existing prefix parser and command permission checks.
-const ECLIPSE_ALIASES: Readonly<Record<string, string[]>> = {
-	help: ["مساعدة", "اوامر", "أوامر"],
-	ping: ["بنج", "سرعة"],
-	rank: ["رتبتي", "مستواي"],
-	balance: ["رصيدي"],
-	daily: ["يومي"],
-	play: ["شغل"],
-	music: ["موسيقى"],
-	"server-info": ["سيرفر"],
-	"user-info": ["عضو"],
-	avatar: ["صورة"],
-	work: ["عمل"],
-	shop: ["متجر"],
-	inventory: ["حقيبتي"],
-	poll: ["تصويت"],
-	ticket: ["تذكرة"],
-	giveaway: ["سحب"],
-	welcome: ["ترحيب"],
-	leaderboard: ["المتصدرون"],
-	profile: ["ملفي"],
-	afk: ["غياب"],
-	warn: ["انذار"],
-	clear: ["مسح"],
-	ban: ["حظر"],
-	kick: ["طرد"],
-	mute: ["تقييد"],
-	unmute: ["فك_التقييد"],
-	lock: ["قفل"],
-	unlock: ["فتح"],
-	verify: ["تحقق"],
-};
 
 /** Use Arabic for the base payload without mutating the imported command definitions. */
 export function eclipseCommand(command: Command, ar: Readonly<Record<string, string>>): Command {

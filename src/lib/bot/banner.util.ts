@@ -1,5 +1,4 @@
 import { type Client } from "discord.js";
-import { instanceConfig } from "@config/instance";
 import { botName } from "@core/brand";
 import { type TestifyClient } from "@core/client";
 import { colourEnabled } from "@core/terminal";
@@ -167,8 +166,10 @@ export function bannerLines(facts: BannerFacts, colour: boolean): string[] {
 		fact(ICONS.events, "Events", `${formatNumber(facts.loaded.events)} loaded`),
 		fact(ICONS.messages, "Messages", `${formatNumber(facts.loaded.messageHandlers)} loaded`),
 		"",
-		...(facts.watching ? [`  ${paint(ansi.yellow, RELOAD_GLYPH)} ${paint(ansi.bold, "إعادة الشحن الساخن تشغيل")}`, ""] : []),
-		paint(ansi.grey, `  ${instanceConfig().repository}`),
+		...(facts.watching
+			? [`  ${paint(ansi.yellow, RELOAD_GLYPH)} ${paint(ansi.bold, "إعادة الشحن الساخن تشغيل")}`, ""]
+			: []),
+		paint(ansi.grey, "  Eclipse • مجتمعك في مدار واحد"),
 		"",
 	];
 }

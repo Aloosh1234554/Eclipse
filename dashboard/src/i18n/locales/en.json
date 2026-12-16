@@ -168,9 +168,7 @@
 		"raid": "Raid protection",
 		"raidHint": "Hold back new accounts, hear about join spikes",
 		"docs": "Docs",
-		"docsHint": "How to run, use and change the bot",
-		"source": "Source code",
-		"sourceHint": "Every file of the release this site runs",
+		"docsHint": "Explore Eclipse commands and shortcuts",
 		"notifications": "Notifications",
 		"notificationsHint": "What the bot’s owners want everybody to know",
 		"compare": "Side by side",
@@ -397,15 +395,14 @@
 		"slashTerm": "Slash commands",
 		"slashDetail": "Type a slash in any channel and Discord lists them, along with the options each one takes.",
 		"prefixTerm": "Prefix commands",
-		"prefixDetail": "The same commands, typed as ordinary text. The prefix is t? until you change it under Settings.",
+		"prefixDetail": "The same commands, typed as ordinary text. The prefix is e! until you change it under Settings.",
 		"switchTerm": "Switching one off",
 		"switchDetail": "Any command can be turned off for one server, or for every server, without removing the bot.",
 		"tourTitle": "What each section is for",
 		"tourSubtitle": "The same list as the sidebar, with a line on each.",
 		"stuckTitle": "Still stuck?",
-		"stuckBody": "The support server is the quickest way to reach somebody, and the source is public if you would rather read it.",
-		"supportServer": "Support server",
-		"sourceCode": "Source code"
+		"stuckBody": "Report a problem in Discord with /bug-report.",
+		"supportServer": "Support server"
 	},
 	"appearance": {
 		"title": "Appearance",
@@ -1843,8 +1840,7 @@
 		"redactedNote": "Anything that looked like a token, a password or a connection string was removed before the line was stored, and what a failed request was sending is never kept.",
 		"runnerBody": "Runs here rather than in a server: nothing is posted to Discord, and the reply comes back below. Only read-only owner commands are listed.",
 		"runIt": "Run it",
-		"versionBody": "You are running <version>v{{version}}</version>. {{bot}} never contacts a server to check for a newer one — a self-hosted bot that phones home on a timer is not something to ship by default. Compare it against the releases page when you want to.",
-		"releases": "Releases on GitHub",
+		"versionBody": "{{bot}} is running version <version>v{{version}}</version>.",
 		"shardlens": "Shardlens analytics",
 		"shardlensOff": "Off",
 		"shardlensWaiting": "Waiting for the collector",
@@ -2963,8 +2959,6 @@
 		"welcome": "Welcome to the {{bot}} dashboard. What brings you snooping around in here?",
 		"bugsLead": "Found a bug, or something that isn’t working as it should?",
 		"bugsBody": "Report it with /bug-report in Discord, and it goes straight to the people who run {{bot}}.",
-		"codeLead": "Curious how it all works?",
-		"codeBody": "{{bot}} is open source, and every line of it is on GitHub: {{url}}",
 		"stopTitle": "Stop!",
 		"stopLead": "If somebody told you to copy and paste something here, it’s a scam.",
 		"stopBody": "Anything you run in this console runs as you. It can read everything you can see on this dashboard and change your servers’ settings in your name. Only run code you fully understand."
@@ -2973,26 +2967,22 @@
 		"nav": "Website",
 		"home": "{{bot}}, home page",
 		"docs": "Docs",
-		"source": "Source code",
 		"signIn": "Sign in",
 		"openDashboard": "Open your servers",
 		"terms": "Terms",
 		"privacy": "Privacy",
-		"github": "GitHub",
 		"version": "v{{version}}",
 		"backTo": "Back to {{page}}",
 		"offTitle": "The dashboard is off",
-		"offBody": "This copy of {{bot}} serves its docs and its source code, but nobody can sign in to it. Its owner can turn the dashboard on.",
-		"backHome": "Back to the home page",
-		"turnItOn": "How to turn it on"
+		"offBody": "The {{bot}} dashboard is offline. You can still browse the command guide.",
+		"backHome": "Back to the home page"
 	},
 	"landing": {
 		"pageTitle": "Home",
-		"eyebrow": "Open-source Discord bot",
+		"eyebrow": "Your community in one orbit",
 		"title": "Run your server from the message box.",
 		"lede": "{{bot}} brings moderation, levels, music, tickets and a casino to Discord. Type a command, or set the same things up here in your browser.",
 		"invite": "Add to Discord",
-		"runYourOwn": "Run your own copy",
 		"featuresTitle": "What {{bot}} does",
 		"features": {
 			"moderation": "Moderation",
@@ -3007,20 +2997,6 @@
 			"ticketsBody": "Private support channels opened from a button, with a transcript when they close.",
 			"community": "Community",
 			"communityBody": "Welcome cards, role menus, a starboard, idea boards, birthdays and reminders."
-		},
-		"openSource": "Open source",
-		"selfHost": {
-			"title": "Run your own copy",
-			"body": "{{bot}} is open source. These four pages take you from nothing to a bot in your own server.",
-			"requirements": "Check what you need",
-			"setup": "Create the Discord application",
-			"start": "Start it",
-			"host": "Keep it running with Docker"
-		},
-		"source": {
-			"title": "Read the code",
-			"body": "Every file of v{{version}}, the release this site runs, with the repository’s stars, forks and traffic.",
-			"browse": "Browse the source code"
 		},
 		"composer": {
 			"channel": "general",

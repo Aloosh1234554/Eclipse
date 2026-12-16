@@ -105,7 +105,7 @@ describe("inviterGreeting", () => {
 	it("points at /help, the prefix and the dashboard's setup checklist", () => {
 		const message = text(
 			inviterGreeting({
-				bot: "Testify",
+				bot: "Eclipse",
 				server: "Sam's *Server*",
 				prefix: "!",
 				setupUrl: "https://x.example/guilds/1",
@@ -113,7 +113,8 @@ describe("inviterGreeting", () => {
 		);
 
 		expect(message).toContain("/help");
-		expect(message).toContain("!help");
+		expect(message).toContain("!مساعدة");
+		expect(message).not.toContain(INSTANCE_DEFAULTS.repository);
 		expect(message).toContain("https://x.example/guilds/1");
 		expect(message).toContain("Sam's \\\\*Server\\\\*");
 	});
@@ -121,12 +122,13 @@ describe("inviterGreeting", () => {
 	/** A host without a support server must not send people to somebody else's. */
 	it("names the setup commands without a dashboard, and leaves out a support server the host has not got", () => {
 		useInstance({ ...INSTANCE_DEFAULTS, supportServer: null });
-		const message = text(inviterGreeting({ bot: "Testify", server: "S", prefix: "t?", setupUrl: null }));
+		const message = text(inviterGreeting({ bot: "Eclipse", server: "S", prefix: "t?", setupUrl: null }));
 
-		expect(message).toContain("every feature has a setup command");
+		expect(message).toContain("/help");
 		expect(message).not.toContain("Set up the server");
 		expect(message).not.toContain("Support server");
-		expect(message).toContain(INSTANCE_DEFAULTS.repository);
+		expect(message).not.toContain(INSTANCE_DEFAULTS.repository);
+		expect(inviterGreeting({ bot: "Eclipse", server: "S", prefix: "e!", setupUrl: null }).components).toEqual([]);
 	});
 });
 

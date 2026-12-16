@@ -62,8 +62,17 @@ describe("security headers", () => {
 
 	/** The landing page and the docs are there to be found; a server's screens and each source file are not. */
 	it("lets the website's own pages be indexed and nothing else", () => {
-		const pages = ["/", "/docs", "/docs/hosting", "/source-code", "/terms", "/privacy"];
-		const hidden = ["/guilds", "/sign-in", "/owner", "/source-code/src/index.ts", "/docs/a/b", "/api/site", "/status"];
+		const pages = ["/", "/docs", "/docs/hosting", "/terms", "/privacy"];
+		const hidden = [
+			"/guilds",
+			"/sign-in",
+			"/owner",
+			"/source-code",
+			"/source-code/src/index.ts",
+			"/docs/a/b",
+			"/api/site",
+			"/status",
+		];
 
 		expect(pages.filter((path) => !indexable(path))).toEqual([]);
 		expect(hidden.filter((path) => indexable(path))).toEqual([]);

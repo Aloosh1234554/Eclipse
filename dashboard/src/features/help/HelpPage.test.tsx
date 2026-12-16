@@ -49,10 +49,8 @@ describe("HelpPage", () => {
 			"href",
 			"https://discord.gg/example",
 		);
-		expect(screen.getByRole("link", { name: /Source code/ })).toHaveAttribute(
-			"href",
-			"https://github.com/Kkkermit/Testify",
-		);
+		expect(screen.queryByRole("link", { name: /Source code/ })).toBeNull();
+		expect(document.querySelector('a[href*="github.com"], a[href*="source-code"]')).toBeNull();
 	});
 
 	it("has no accessibility violations", async () => {

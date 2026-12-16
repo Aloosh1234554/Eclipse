@@ -14,12 +14,12 @@ function renderAt(start: string) {
 				element: (
 					<>
 						<TrailBack />
-						<Link to="/source-code/src/core/loader.ts">loader.ts</Link>
+						<Link to="/appearance">Appearance</Link>
 						<Link to="/terms">Terms</Link>
 					</>
 				),
 			},
-			{ path: "/source-code/*", element: <TrailBack /> },
+			{ path: "/appearance", element: <TrailBack /> },
 			{ path: "/terms", element: <TrailBack fallback={<span>Back to the dashboard</span>} /> },
 		],
 		{ initialEntries: [start] },
@@ -40,8 +40,8 @@ describe("the way back", () => {
 		const router = renderAt("/docs/quick-start");
 		expect(screen.queryByRole("link", { name: /back to/i })).toBeNull();
 
-		await user.click(screen.getByRole("link", { name: "loader.ts" }));
-		const back = await screen.findByRole("link", { name: "Back to Quick start" });
+		await user.click(screen.getByRole("link", { name: "Appearance" }));
+		const back = await screen.findByRole("link", { name: "Back to Commands" });
 		expect(back).toHaveAttribute("href", "/docs/quick-start");
 
 		await user.click(back);
@@ -59,7 +59,7 @@ describe("the way back", () => {
 
 		const router = renderAt("/docs/configuration");
 		await user.click(screen.getAllByRole("link", { name: "Terms" })[0]!);
-		expect(await screen.findByRole("link", { name: "Back to Configuration" })).toBeInTheDocument();
+		expect(await screen.findByRole("link", { name: "Back to Commands" })).toBeInTheDocument();
 		expect(router.state.location.pathname).toBe("/terms");
 	});
 });
@@ -67,13 +67,9 @@ describe("the way back", () => {
 describe("trailLabel", () => {
 	it("names each page as the reader saw it named", () => {
 		const cases = [
-			["/docs", "Docs"],
-			["/docs/quick-start", "Quick start"],
-			["/docs/no-such-page", "Docs"],
-			["/source-code", "Source code"],
-			["/source-code/src/core", "core"],
-			["/source-code/docs/My%20notes.md", "My notes.md"],
-			["/source-code/bad%E0%A4%A", "bad%E0%A4%A"],
+			["/docs", "Commands"],
+			["/docs/quick-start", "Commands"],
+			["/docs/guides/setup", "Commands"],
 		] as const;
 
 		expect(cases.map(([pathname]) => trailLabel(pathname, t))).toEqual(cases.map(([, label]) => label));

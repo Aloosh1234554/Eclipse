@@ -41,7 +41,6 @@ const SITE_PAGES = new Set([
 	"/docs",
 	"/docs/:slug",
 	"/docs/guides/:articleId",
-	"/source-code/*",
 	"/sign-in",
 	"/terms",
 	"/privacy",

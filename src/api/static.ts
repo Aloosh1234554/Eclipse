@@ -127,9 +127,8 @@ export function serveDashboard(
 			return context.body(new Uint8Array(await readFile(asset)));
 		}
 
-		// A missing file is a 404: answering `/favicon.ico` with the page hands a home-screen icon an HTML document. The
-		// source browser's addresses are the repository's own paths, so a `.ts` under it is a page rather than an asset.
-		if (extname(context.req.path) !== "" && !context.req.path.startsWith("/source-code/")) return missing(context);
+		// A stale source-browser bookmark must never fall back to the public HTML shell.
+		if (extname(context.req.path) !== "" || /^\/source-code(?:\/|$)/.test(context.req.path)) return missing(context);
 
 		context.header("Cache-Control", "no-cache");
 		return context.html(await previewed(index, context.req.path, preview));

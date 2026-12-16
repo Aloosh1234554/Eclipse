@@ -53,6 +53,7 @@ export * from "./schemas";
 export * from "./screens";
 export * from "./shopRoles";
 export * from "./settings";
+export * from "./eclipseAliases";
 export * from "./setup";
 export * from "./site";
 export * from "./status";

@@ -115,6 +115,7 @@ function History(): React.JSX.Element {
 }
 
 function Menu({ commands, typed }: { commands: readonly PaletteCommand[]; typed: string }): React.JSX.Element {
+	const { i18n } = useTranslation();
 	return (
 		<ul className="bg-popover border-border rounded-field absolute inset-x-4 bottom-[4.5rem] flex flex-col overflow-hidden border py-1 text-sm">
 			{commands.map((command, index) => (
@@ -127,7 +128,9 @@ function Menu({ commands, typed }: { commands: readonly PaletteCommand[]; typed:
 						{command.name.slice(typed.length)}
 					</span>
 					<span className="text-muted-foreground truncate">
-						{(eclipseDescriptions as Record<string, string>)[command.name] ?? command.description}
+						{i18n.resolvedLanguage === "ar"
+							? ((eclipseDescriptions as Record<string, string>)[command.name] ?? command.description)
+							: command.description}
 					</span>
 				</li>
 			))}

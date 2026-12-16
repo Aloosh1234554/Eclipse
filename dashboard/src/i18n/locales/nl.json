@@ -168,9 +168,7 @@
 		"raid": "Raidbeveiliging",
 		"raidHint": "Houd nieuwe accounts tegen, hoor van piekende aanmeldingen",
 		"docs": "Documentatie",
-		"docsHint": "Hoe je de bot draait, gebruikt en aanpast",
-		"source": "Broncode",
-		"sourceHint": "Elk bestand van de release die deze site draait",
+		"docsHint": "Opdrachten en snelkoppelingen van Eclipse",
 		"notifications": "Meldingen",
 		"notificationsHint": "Wat de eigenaren van de bot iedereen willen laten weten",
 		"compare": "Naast elkaar",
@@ -397,15 +395,14 @@
 		"slashTerm": "Slash-commando’s",
 		"slashDetail": "Typ een slash in een kanaal en Discord toont ze, met de opties die elk commando heeft.",
 		"prefixTerm": "Prefix-commando’s",
-		"prefixDetail": "Dezelfde commando’s, getypt als gewone tekst. Het prefix is t? totdat je het onder Instellingen wijzigt.",
+		"prefixDetail": "Dezelfde commando’s, getypt als gewone tekst. Het prefix is e! totdat je het onder Instellingen wijzigt.",
 		"switchTerm": "Er een uitzetten",
 		"switchDetail": "Elk commando kan voor één server of voor alle servers worden uitgezet, zonder de bot te verwijderen.",
 		"tourTitle": "Waar elk onderdeel voor is",
 		"tourSubtitle": "Dezelfde lijst als de zijbalk, met een regel bij elk.",
 		"stuckTitle": "Kom je er nog niet uit?",
-		"stuckBody": "De supportserver is de snelste manier om iemand te bereiken, en de broncode is openbaar als je die liever leest.",
-		"supportServer": "Supportserver",
-		"sourceCode": "Broncode"
+		"stuckBody": "Meld een probleem in Discord via /bug-report.",
+		"supportServer": "Supportserver"
 	},
 	"appearance": {
 		"title": "Weergave",
@@ -1843,8 +1840,7 @@
 		"redactedNote": "Alles wat op een token, een wachtwoord of een verbindingsstring leek, is verwijderd voordat de regel werd opgeslagen, en wat een mislukt verzoek verstuurde, wordt nooit bewaard.",
 		"runnerBody": "Draait hier in plaats van in een server: er wordt niets in Discord geplaatst, en het antwoord komt hieronder. Alleen alleen-lezen eigenaarscommando’s staan erbij.",
 		"runIt": "Uitvoeren",
-		"versionBody": "Je draait <version>v{{version}}</version>. {{bot}} neemt nooit contact op met een server om naar een nieuwere versie te kijken — een zelfgehoste bot die op een timer naar huis belt, is niet iets om standaard te leveren. Vergelijk hem met de releasepagina wanneer je wilt.",
-		"releases": "Releases op GitHub",
+		"versionBody": "{{bot}} draait op versie <version>v{{version}}</version>.",
 		"shardlens": "Shardlens-analyses",
 		"shardlensOff": "Uit",
 		"shardlensWaiting": "Wacht op de collector",
@@ -2963,8 +2959,6 @@
 		"welcome": "Welkom op het dashboard van {{bot}}. Wat brengt jou hier rondsnuffelen?",
 		"bugsLead": "Een bug gevonden, of iets dat niet werkt zoals het hoort?",
 		"bugsBody": "Meld het met /bug-report in Discord, en het gaat rechtstreeks naar de mensen die {{bot}} draaien.",
-		"codeLead": "Benieuwd hoe het allemaal werkt?",
-		"codeBody": "{{bot}} is open source, en elke regel staat op GitHub: {{url}}",
 		"stopTitle": "Stop!",
 		"stopLead": "Als iemand je zei hier iets te kopiëren en plakken, is het oplichting.",
 		"stopBody": "Alles wat je in deze console uitvoert, draait als jou. Het kan alles lezen wat je op dit dashboard kunt zien en de instellingen van je servers in jouw naam wijzigen. Voer alleen code uit die je volledig begrijpt."
@@ -2973,26 +2967,22 @@
 		"nav": "Website",
 		"home": "{{bot}}, startpagina",
 		"docs": "Documentatie",
-		"source": "Broncode",
 		"signIn": "Inloggen",
 		"openDashboard": "Je servers openen",
 		"terms": "Voorwaarden",
 		"privacy": "Privacy",
-		"github": "GitHub",
 		"version": "v{{version}}",
 		"backTo": "Terug naar {{page}}",
 		"offTitle": "Het dashboard staat uit",
-		"offBody": "Deze kopie van {{bot}} levert de documentatie en broncode, maar niemand kan erop inloggen. De eigenaar kan het dashboard aanzetten.",
-		"backHome": "Terug naar de startpagina",
-		"turnItOn": "Hoe je het aanzet"
+		"offBody": "Het dashboard van {{bot}} is uitgeschakeld. Je kunt de opdrachten nog bekijken.",
+		"backHome": "Terug naar de startpagina"
 	},
 	"landing": {
 		"pageTitle": "Start",
-		"eyebrow": "Opensource Discord-bot",
+		"eyebrow": "Je community in één baan",
 		"title": "Beheer je server vanuit het berichtvak.",
 		"lede": "{{bot}} brengt moderatie, levels, muziek, tickets en een casino naar Discord. Typ een commando, of stel hier in je browser hetzelfde in.",
 		"invite": "Toevoegen aan Discord",
-		"runYourOwn": "Draai je eigen kopie",
 		"featuresTitle": "Wat {{bot}} doet",
 		"features": {
 			"moderation": "Moderatie",
@@ -3007,20 +2997,6 @@
 			"ticketsBody": "Privésupportkanalen die met een knop opengaan, met een transcript als ze sluiten.",
 			"community": "Community",
 			"communityBody": "Welkomstkaarten, rolmenu’s, een starboard, ideeënborden, verjaardagen en herinneringen."
-		},
-		"openSource": "Opensource",
-		"selfHost": {
-			"title": "Draai je eigen kopie",
-			"body": "{{bot}} is opensource. Deze vier pagina’s brengen je van niets naar een bot in je eigen server.",
-			"requirements": "Kijk wat je nodig hebt",
-			"setup": "Maak de Discord-applicatie",
-			"start": "Start hem",
-			"host": "Houd hem draaiende met Docker"
-		},
-		"source": {
-			"title": "Lees de code",
-			"body": "Elk bestand van v{{version}}, de release die deze site draait, met de sterren, forks en het verkeer van de repository.",
-			"browse": "Blader door de broncode"
 		},
 		"composer": {
 			"channel": "algemeen",

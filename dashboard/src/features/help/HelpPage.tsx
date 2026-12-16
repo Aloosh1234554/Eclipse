@@ -1,4 +1,4 @@
-import { BookOpen, Code2, ExternalLink, MessageCircleQuestion, Terminal } from "lucide-react";
+import { BookOpen, ExternalLink, MessageCircleQuestion, Terminal } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Card, CARD_HEADING, DataList, DividedList, PageHeader } from "@/components/primitives";
@@ -100,21 +100,15 @@ export function HelpPage(): React.JSX.Element {
 				<p className="text-muted-foreground text-sm">{t("help.stuckBody")}</p>
 
 				<div className="flex flex-wrap gap-4">
-					{bot.data !== undefined && (
-						<>
-							{bot.data.supportUrl !== null && (
-								<a href={bot.data.supportUrl} target="_blank" rel="noreferrer" className={LINK}>
-									<BookOpen size={15} aria-hidden="true" />
-									{t("help.supportServer")}
-									<ExternalLink size={13} aria-hidden="true" />
-								</a>
-							)}
-							<a href={bot.data.repositoryUrl} target="_blank" rel="noreferrer" className={LINK}>
-								<Code2 size={15} aria-hidden="true" />
-								{t("help.sourceCode")}
-								<ExternalLink size={13} aria-hidden="true" />
-							</a>
-						</>
+					<Link to="/docs" className={LINK}>
+						<BookOpen size={15} aria-hidden="true" />
+						{t("commands.title")}
+					</Link>
+					{bot.data?.supportUrl && (
+						<a href={bot.data.supportUrl} target="_blank" rel="noreferrer" className={LINK}>
+							{t("help.supportServer")}
+							<ExternalLink size={13} aria-hidden="true" />
+						</a>
 					)}
 				</div>
 			</Card>

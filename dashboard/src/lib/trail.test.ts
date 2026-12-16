@@ -12,10 +12,10 @@ beforeEach(() => {
 });
 
 describe("followTrails", () => {
-	/** Back has to know the page a link was followed from, and only a link out of the docs or the source leaves one. */
-	it("remembers where a docs or source link was followed from, and nothing else", async () => {
+	/** Back has to know the page a link was followed from, and only a link out of the command guide leaves one. */
+	it("remembers where a guide link was followed from, and nothing else", async () => {
 		const docs = routerAt("/docs/quick-start?step=2#install");
-		await docs.navigate("/source-code/src/index.ts");
+		await docs.navigate("/appearance");
 		expect(trailFor(docs.state.location.key)).toEqual({
 			pathname: "/docs/quick-start",
 			search: "?step=2",
@@ -23,7 +23,7 @@ describe("followTrails", () => {
 		});
 
 		// A jump within the page is not a new page.
-		await docs.navigate("/source-code/src/index.ts#exports");
+		await docs.navigate("/appearance#exports");
 		expect(trailFor(docs.state.location.key)).toBeNull();
 
 		await docs.navigate("/terms", { replace: true });
@@ -50,20 +50,22 @@ describe("followTrails", () => {
 
 describe("trailFor", () => {
 	/** Storage outlives the page, so what is read back is checked before it becomes a link. */
-	it("reads a trail kept across a reload, and refuses anything that is not a docs or source page", () => {
+	it("reads a trail kept across a reload, and refuses anything that is not a guide page", () => {
 		rememberTrail("kept", { pathname: "/docs/setup", search: "", hash: "" });
 		sessionStorage.setItem(
-			"testify:trail",
+			"eclipse:trail",
 			JSON.stringify({
-				...JSON.parse(sessionStorage.getItem("testify:trail") ?? "{}"),
-				reloaded: { pathname: "/source-code", search: "", hash: "" },
+				...JSON.parse(sessionStorage.getItem("eclipse:trail") ?? "{}"),
+				reloaded: { pathname: "/docs", search: "", hash: "" },
+				retired: { pathname: "/source-code", search: "", hash: "" },
 				offsite: { pathname: "//evil.example", search: "", hash: "" },
 				broken: "not a trail",
 			}),
 		);
 
 		expect(trailFor("kept")?.pathname).toBe("/docs/setup");
-		expect(trailFor("reloaded")?.pathname).toBe("/source-code");
+		expect(trailFor("reloaded")?.pathname).toBe("/docs");
+		expect(trailFor("retired")).toBeNull();
 		expect(trailFor("offsite")).toBeNull();
 		expect(trailFor("broken")).toBeNull();
 		expect(trailFor("never")).toBeNull();

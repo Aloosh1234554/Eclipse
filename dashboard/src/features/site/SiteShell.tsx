@@ -6,7 +6,7 @@ import { BotMark } from "@/components/brand/BotMark";
 import { LanguageSelect } from "@/components/form/LanguageSelect";
 import { Skeleton, Tooltip } from "@/components/primitives";
 import { INLINE_TARGET } from "@/components/primitives/targetStyles";
-import { useBot, useBotLook } from "@/features/auth/useBot";
+import { useBotLook } from "@/features/auth/useBot";
 import { useMe } from "@/features/auth/useMe";
 import { useSite } from "@/features/site/useSite";
 import { cn } from "@/lib/cn";
@@ -19,7 +19,6 @@ const NAV_LINK = cn(
 
 export function SiteShell({ column = false }: { column?: boolean }): React.JSX.Element {
 	const { t } = useTranslation();
-	const bot = useBot();
 	const look = useBotLook();
 	const site = useSite();
 	const name = look.name;
@@ -40,7 +39,6 @@ export function SiteShell({ column = false }: { column?: boolean }): React.JSX.E
 				<div className="order-last flex w-full items-center gap-2 md:order-none md:w-auto md:gap-6">
 					<nav aria-label={t("site.nav")} className="mr-auto flex gap-1 sm:gap-2">
 						<SiteLink to="/docs">{t("site.docs")}</SiteLink>
-						<SiteLink to="/source-code">{t("site.source")}</SiteLink>
 					</nav>
 					<div className="flex items-center gap-2">
 						{/* A narrow phone has room for one control, and Appearance holds the language too. */}
@@ -59,7 +57,7 @@ export function SiteShell({ column = false }: { column?: boolean }): React.JSX.E
 				<Outlet />
 			</main>
 
-			<SiteFooter version={site.data?.version} repository={site.data?.repository ?? bot.data?.repositoryUrl} />
+			<SiteFooter version={site.data?.version} />
 		</div>
 	);
 }
@@ -119,13 +117,7 @@ function AccountLink(): React.JSX.Element {
 	);
 }
 
-function SiteFooter({
-	version,
-	repository,
-}: {
-	version: string | undefined;
-	repository: string | undefined;
-}): React.JSX.Element {
+function SiteFooter({ version }: { version: string | undefined }): React.JSX.Element {
 	const { t } = useTranslation();
 	const quiet = cn(INLINE_TARGET, "text-muted-foreground hover:text-foreground text-sm");
 
@@ -135,9 +127,6 @@ function SiteFooter({
 				<div className="flex flex-wrap items-center gap-x-6 gap-y-2">
 					<Link to="/docs" className={quiet}>
 						{t("site.docs")}
-					</Link>
-					<Link to="/source-code" className={quiet}>
-						{t("site.source")}
 					</Link>
 					<Link to="/status" className={quiet}>
 						{t("nav.status")}
@@ -151,14 +140,11 @@ function SiteFooter({
 					<Link to="/privacy" className={quiet}>
 						{t("site.privacy")}
 					</Link>
-					{repository !== undefined && (
-						<a href={repository} className={quiet} rel="noreferrer">
-							{t("site.github")}
-						</a>
-					)}
 				</div>
 				{version !== undefined && (
-					<span className="text-muted-foreground font-mono text-xs">{t("site.version", { version })}</span>
+					<span dir="ltr" className="text-muted-foreground font-mono text-xs">
+						Eclipse · {t("site.version", { version })}
+					</span>
 				)}
 			</div>
 		</footer>

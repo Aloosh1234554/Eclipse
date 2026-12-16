@@ -4,8 +4,8 @@ import { instanceConfig } from "@config/instance";
 import { botName } from "@core/brand";
 import { type TestifyClient } from "@core/client";
 import { defineCommand, type CommandInput } from "@core/command";
-import { projectLinkButtons } from "@lib/bot";
-import { embed, reply, row } from "@lib/discord";
+import { projectLinkRows } from "@lib/bot";
+import { embed, reply } from "@lib/discord";
 import { discordTime, formatBytes, formatUptime } from "@lib/format";
 import { reachFields } from "@lib/info";
 
@@ -16,9 +16,9 @@ async function showUptime(interaction: CommandInput, client: TestifyClient): Pro
 				category: "info",
 				title: "مدة التشغيل",
 				description: [
-					`**Process** ${formatUptime(client.startedAt)}`,
-					`**Gateway** ${client.uptime === null ? "not connected" : formatUptime(Date.now() - client.uptime)}`,
-					`**Started** ${discordTime(client.startedAt, "R")}`,
+					`**مدة تشغيل البوت** ${formatUptime(client.startedAt)}`,
+					`**الاتصال بديسكورد** ${client.uptime === null ? "غير متصل" : formatUptime(Date.now() - client.uptime)}`,
+					`**بدأ التشغيل** ${discordTime(client.startedAt, "R")}`,
 				].join("\n"),
 			}),
 		],
@@ -59,13 +59,13 @@ async function showInfo(interaction: CommandInput, client: TestifyClient): Promi
 		embeds: [
 			embed({
 				category: "info",
-				title: `نبذة ${botName()}`,
-				description: "An open source, multipurpose Discord bot written in TypeScript.",
+				title: `عن ${botName()}`,
+				description: "مجتمعك في مدار واحد ✦ إدارة السيرفر، الترحيب، التذاكر، والمستويات مع Eclipse.",
 				fields: [...reachFields(client), { name: "المطوّر", value: instanceConfig().developer, inline: true }],
 				thumbnail: client.user?.displayAvatarURL(),
 			}),
 		],
-		components: [row(...projectLinkButtons())],
+		components: projectLinkRows(),
 	});
 }
 

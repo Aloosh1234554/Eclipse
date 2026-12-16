@@ -6,12 +6,12 @@ interface Trail {
 	hash: string;
 }
 
-const STORAGE_KEY = "testify:trail";
+const STORAGE_KEY = "eclipse:trail";
 const KEPT = 50;
 const remembered = new Map<string, Trail>();
 
 function leadsOn(pathname: string): boolean {
-	return /^\/(?:docs|source-code)(?:\/|$)/.test(pathname);
+	return /^\/docs(?:\/|$)/.test(pathname);
 }
 
 /** These pages never write their own address, so returning to the top on arrival cannot undo a filter or a tab. */

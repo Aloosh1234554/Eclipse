@@ -24,7 +24,6 @@ import {
 	ChartPie,
 	Coins,
 	MessagesSquare,
-	FileCode,
 	Terminal,
 	TrendingUp,
 	TriangleAlert,
@@ -116,7 +115,6 @@ export function navigationFor({ guild, isOwner, mayGrant = false, featuresOff }:
 				{ to: "/notifications", labelKey: "nav.notifications", icon: Bell, hintKey: "nav.notificationsHint" },
 				{ to: "/help", labelKey: "nav.help", icon: LifeBuoy, hintKey: "nav.helpHint" },
 				{ to: "/docs", labelKey: "nav.docs", icon: BookOpen, hintKey: "nav.docsHint", exact: false },
-				{ to: "/source-code", labelKey: "nav.source", icon: FileCode, hintKey: "nav.sourceHint", exact: false },
 			],
 		},
 	];

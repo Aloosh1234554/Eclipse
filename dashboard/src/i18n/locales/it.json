@@ -169,9 +169,7 @@
 		"raid": "Protezione anti-raid",
 		"raidHint": "Trattieni gli account nuovi e scopri i picchi di ingressi",
 		"docs": "Documentazione",
-		"docsHint": "Come far girare, usare e modificare il bot",
-		"source": "Codice sorgente",
-		"sourceHint": "Ogni file della versione su cui gira questo sito",
+		"docsHint": "Comandi e scorciatoie di Eclipse",
 		"notifications": "Notifiche",
 		"notificationsHint": "Ciò che i proprietari del bot vogliono far sapere a tutti",
 		"compare": "Fianco a fianco",
@@ -404,15 +402,14 @@
 		"slashTerm": "Comandi slash",
 		"slashDetail": "Digita una barra in un canale qualsiasi e Discord li elenca, con le opzioni di ciascuno.",
 		"prefixTerm": "Comandi con prefisso",
-		"prefixDetail": "Gli stessi comandi, scritti come testo normale. Il prefisso è t? finché non lo cambi in Impostazioni.",
+		"prefixDetail": "Gli stessi comandi, scritti come testo normale. Il prefisso è e! finché non lo cambi in Impostazioni.",
 		"switchTerm": "Disattivarne uno",
 		"switchDetail": "Ogni comando può essere disattivato in un server, o in tutti, senza rimuovere il bot.",
 		"tourTitle": "A cosa serve ogni sezione",
 		"tourSubtitle": "La stessa lista della barra laterale, con una riga su ciascuna.",
 		"stuckTitle": "Ancora bloccato?",
-		"stuckBody": "Il server di supporto è il modo più rapido per parlare con qualcuno, e il codice è pubblico se preferisci leggerlo.",
-		"supportServer": "Server di supporto",
-		"sourceCode": "Codice sorgente"
+		"stuckBody": "Segnala un problema su Discord con /bug-report.",
+		"supportServer": "Server di supporto"
 	},
 	"appearance": {
 		"title": "Aspetto",
@@ -1897,8 +1894,7 @@
 		"redactedNote": "Tutto ciò che sembrava un token, una password o una stringa di connessione è stato rimosso prima di salvare la riga, e ciò che inviava una richiesta non riuscita non viene mai conservato.",
 		"runnerBody": "Viene eseguito qui invece che in un server: non viene pubblicato nulla su Discord e la risposta torna qui sotto. Sono elencati solo comandi del proprietario di sola lettura.",
 		"runIt": "Esegui",
-		"versionBody": "Stai eseguendo la <version>v{{version}}</version>. {{bot}} non contatta mai un server per cercarne una più nuova: un bot self-hosted che telefona a casa a intervalli non è qualcosa da consegnare di default. Confrontala con la pagina delle release quando vuoi.",
-		"releases": "Release su GitHub",
+		"versionBody": "{{bot}} usa la versione <version>v{{version}}</version>.",
 		"shardlens": "Statistiche Shardlens",
 		"shardlensOff": "Disattivato",
 		"shardlensWaiting": "In attesa del collettore",
@@ -3043,8 +3039,6 @@
 		"welcome": "Benvenuto nella dashboard di {{bot}}. Cosa ti porta a curiosare qui?",
 		"bugsLead": "Hai trovato un bug o qualcosa che non funziona come dovrebbe?",
 		"bugsBody": "Segnalalo con /bug-report su Discord: la segnalazione arriva direttamente a chi gestisce {{bot}}.",
-		"codeLead": "Curioso di sapere come funziona?",
-		"codeBody": "{{bot}} è open source, e ogni sua riga è su GitHub: {{url}}",
 		"stopTitle": "Fermati!",
 		"stopLead": "Se qualcuno ti ha detto di copiare e incollare qualcosa qui, è una truffa.",
 		"stopBody": "Tutto ciò che esegui in questa console viene eseguito a tuo nome. Può leggere tutto ciò che vedi in questa dashboard e modificare le impostazioni dei tuoi server al posto tuo. Esegui solo codice che capisci fino in fondo."
@@ -3053,26 +3047,22 @@
 		"nav": "Sito",
 		"home": "{{bot}}, pagina iniziale",
 		"docs": "Documentazione",
-		"source": "Codice sorgente",
 		"signIn": "Accedi",
 		"openDashboard": "Apri i tuoi server",
 		"terms": "Termini",
 		"privacy": "Privacy",
-		"github": "GitHub",
 		"version": "v{{version}}",
 		"backTo": "Torna a {{page}}",
 		"offTitle": "La dashboard è disattivata",
-		"offBody": "Questa copia di {{bot}} mostra la documentazione e il codice sorgente, ma nessuno può accedervi. Chi la gestisce può attivare la dashboard.",
-		"backHome": "Torna alla pagina iniziale",
-		"turnItOn": "Come attivarla"
+		"offBody": "Il pannello di {{bot}} è disattivato. La guida ai comandi è disponibile.",
+		"backHome": "Torna alla pagina iniziale"
 	},
 	"landing": {
 		"pageTitle": "Home",
-		"eyebrow": "Bot Discord open source",
+		"eyebrow": "La tua community in una sola orbita",
 		"title": "Gestisci il tuo server dalla casella dei messaggi.",
 		"lede": "{{bot}} porta moderazione, livelli, musica, ticket e un casinò su Discord. Scrivi un comando o imposta le stesse cose qui, nel browser.",
 		"invite": "Aggiungi a Discord",
-		"runYourOwn": "Fai girare la tua copia",
 		"featuresTitle": "Cosa fa {{bot}}",
 		"features": {
 			"moderation": "Moderazione",
@@ -3087,20 +3077,6 @@
 			"ticketsBody": "Canali di assistenza privati aperti con un pulsante, con una trascrizione alla chiusura.",
 			"community": "Community",
 			"communityBody": "Schede di benvenuto, menu dei ruoli, starboard, bacheche delle idee, compleanni e promemoria."
-		},
-		"openSource": "Open source",
-		"selfHost": {
-			"title": "Fai girare la tua copia",
-			"body": "{{bot}} è open source. Queste quattro pagine ti portano da zero a un bot nel tuo server.",
-			"requirements": "Controlla cosa ti serve",
-			"setup": "Crea l’applicazione Discord",
-			"start": "Avvialo",
-			"host": "Tienilo acceso con Docker"
-		},
-		"source": {
-			"title": "Leggi il codice",
-			"body": "Ogni file della v{{version}}, la versione su cui gira questo sito, con stelle, fork e traffico del repository.",
-			"browse": "Sfoglia il codice sorgente"
 		},
 		"composer": {
 			"channel": "generale",

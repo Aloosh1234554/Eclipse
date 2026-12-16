@@ -18,7 +18,7 @@ import { customId } from "@core/button";
 import { type TestifyClient } from "@core/client";
 import { type Command, subcommandsOf } from "@core/command";
 import { dashboardUrl } from "@lib/bot/dashboard.util";
-import { projectLinkButtons } from "@lib/bot/projectLinks.util";
+import { projectLinkRows } from "@lib/bot/projectLinks.util";
 import { button, option, row, select, selectRow } from "@lib/discord/components.util";
 import { embed } from "@lib/discord/embeds.util";
 import { formatDuration, truncate } from "@lib/format/format.util";
@@ -91,7 +91,7 @@ export function helpHome(client: TestifyClient, surface: Surface, prefix: string
 			...dashboardField(client),
 			{ name: "💬 تواصل معنا", value: "> للاقتراحات استخدم `/suggest` وللمشكلات `/bug-report`." },
 		],
-		footer: `أوامر ${surface === "slash" ? "السلاش" : "البادئة"}`,
+		footer: `Eclipse • أوامر ${surface === "slash" ? "السلاش" : "البادئة"}`,
 	});
 }
 
@@ -204,9 +204,7 @@ export function categoryMenu(client: TestifyClient, surface: Surface, chosen: Ca
 		),
 	];
 
-	return selectRow(
-		select({ id: customId("help", "pick", surface, ownerId), placeholder: "📚 اختر قسماً", options }),
-	);
+	return selectRow(select({ id: customId("help", "pick", surface, ownerId), placeholder: "📚 اختر قسماً", options }));
 }
 
 export function categoryControls(
@@ -243,12 +241,12 @@ export function categoryControls(
 	);
 }
 
-export function helpLinks(): Row {
-	return row(...projectLinkButtons());
+export function helpLinks(): Row[] {
+	return projectLinkRows();
 }
 
 export function resolveCategory(value: string): Category | null {
-	return isCategory(value) ? value : ALL_CATEGORIES.find((key) => categoryLabel(key) === value) ?? null;
+	return isCategory(value) ? value : (ALL_CATEGORIES.find((key) => categoryLabel(key) === value) ?? null);
 }
 
 export function resolveSurface(value: string | undefined): Surface {

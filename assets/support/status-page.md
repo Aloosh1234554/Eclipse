@@ -1,20 +1,17 @@
 ---
 id: status-page
-title: Checking whether the bot is online
+title: حالة Eclipse وسرعة الاستجابة
 topic: dashboard
-keywords: status, online, offline, uptime, lag, slow, latency, ping, outage, down, is the bot down
-questions: Is the bot down? | Is the bot online? | Why is the bot slow?
+keywords: status, online, offline, uptime, lag, slow, latency, ping, bot ping, check ping, outage, down, is the bot down, حالة, سرعة, بنق, تأخير
+questions: Is the bot down? | Is the bot online? | Why is the bot offline? | Why is the bot slow? | How do I check the bot's ping? | شلون أعرف سرعة البوت؟ | هل Eclipse متصل؟
 commands: ping, bot
 related: bot-not-responding
 ---
-The [status page](/status) shows how the bot is doing right now and over the last 30 days.
+اكتب `/ping` في ديسكورد حتى تعرف سرعة استجابة Eclipse، أو `/bot uptime` حتى تعرف مدة التشغيل.
 
-- **The headline** says whether everything is working, partly working or down.
-- **The version** the bot is running, with a link to its releases.
-- **Uptime and speed**: how long it has been online, and how quickly it reaches Discord and its database.
-- **History**: uptime for each of the last 30 days, and the last day in half-hour steps.
-- **Services**: the outside services it relies on, such as Discord and YouTube.
+تعرض [صفحة الحالة](/status) نسخة Eclipse الحالية وحالة الاتصال بديسكورد وقاعدة البيانات، وتبيّن إن كانت الخدمات تعمل بالكامل أو تواجه انقطاعاً.
 
-In Discord, `/ping` shows the bot's latency and `/bot uptime` how long it has been running.
+- **سجل التوفر** يعرض آخر 30 يوماً، مع تفاصيل كل نصف ساعة لآخر يوم.
+- **الخدمات الخارجية** تشمل ديسكورد ويوتيوب وغيرها من الخدمات التي يعتمد عليها البوت.
 
-> **Tip:** If the page itself will not load, the bot is offline, and only whoever hosts it can start it again.
+إذا تعذّر فتح الصفحة، جرّب `/ping` داخل السيرفر قبل التواصل مع الدعم.

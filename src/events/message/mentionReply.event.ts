@@ -2,8 +2,8 @@ import { instanceConfig } from "@config/instance";
 import { botName } from "@core/brand";
 import { defineMessageHandler } from "@core/message";
 import { getPrefix } from "@database/repositories/prefixRepository";
-import { projectLinkButtons } from "@lib/bot";
-import { embed, row } from "@lib/discord";
+import { projectLinkRows } from "@lib/bot";
+import { embed } from "@lib/discord";
 
 /** Replies when someone mentions the bot on its own, and nothing else. */
 export default defineMessageHandler({
@@ -21,13 +21,11 @@ export default defineMessageHandler({
 				embed({
 					category: "info",
 					title: `مرحباً، أنا ${botName()}`,
-					description: `المُستقبل هنا هو \`${prefix}\`.
-
-استخدام \`/help\` أو \`${prefix}help\` لأرى كل ما يمكنني فعله.`,
+					description: `بادئة السيرفر هي \`${prefix}\`. اكتب \`/help\` أو \`${prefix}مساعدة\` لاستعراض أوامر Eclipse.`,
 					thumbnail: client.user?.displayAvatarURL(),
 				}),
 			],
-			components: [row(...projectLinkButtons("Support"))],
+			components: projectLinkRows(),
 		});
 
 		return true;

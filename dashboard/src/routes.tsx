@@ -79,8 +79,7 @@ const NotificationsPage = page(async () => import("@/features/notices/Notificati
 const AccountPage = page(async () => import("@/features/account/AccountPage"), "AccountPage");
 const AppearancePage = page(async () => import("@/features/appearance/AppearancePage"), "AppearancePage");
 const LandingPage = page(async () => import("@/features/site/LandingPage"), "LandingPage");
-const DocsPage = page(async () => import("@/features/docs/DocsPage"), "DocsPage");
-const SourcePage = page(async () => import("@/features/source/SourcePage"), "SourcePage");
+const EclipseGuide = page(async () => import("@/features/site/EclipseGuide"), "EclipseGuide");
 
 function page<Name extends string, Props extends object>(
 	load: () => Promise<Record<Name, ComponentType<Props>>>,
@@ -102,10 +101,9 @@ export const routes = [
 		element: <SiteShell />,
 		children: [
 			{ path: "/", element: lazily(<LandingPage />) },
-			{ path: "/docs", element: lazily(<DocsPage />) },
-			{ path: "/docs/:slug", element: lazily(<DocsPage />) },
-			{ path: "/docs/guides/:articleId", element: lazily(<DocsPage />) },
-			{ path: "/source-code/*", element: lazily(<SourcePage />) },
+			{ path: "/docs", element: lazily(<EclipseGuide />) },
+			{ path: "/docs/:slug", element: lazily(<EclipseGuide />) },
+			{ path: "/docs/guides/:articleId", element: lazily(<EclipseGuide />) },
 		],
 	},
 	{

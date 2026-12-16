@@ -16,8 +16,8 @@ export function DashboardOff(): React.JSX.Element {
 					<Link to="/" className="text-accent underline underline-offset-2">
 						{t("site.backHome")}
 					</Link>
-					<Link to="/docs/dashboard" className="text-accent underline underline-offset-2">
-						{t("site.turnItOn")}
+					<Link to="/docs" className="text-accent underline underline-offset-2">
+						{t("commands.title")}
 					</Link>
 				</div>
 			</Card>

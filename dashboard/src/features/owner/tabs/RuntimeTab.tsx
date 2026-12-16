@@ -1,12 +1,9 @@
-import { ExternalLink } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 import { ErrorState } from "@/app/ErrorState";
 import { Card, CARD_HEADING, DataList, Skeleton } from "@/components/primitives";
-import { INLINE_TARGET } from "@/components/primitives/targetStyles";
 import { ShardlensCard } from "@/features/owner/components/ShardlensCard";
 import { useRuntime } from "@/features/owner/useOwner";
 import { currentBotName } from "@/i18n";
-import { cn } from "@/lib/cn";
 import { formatUptime, dateAndTime } from "@/lib/datetime";
 import { formatUnit } from "@/lib/intl";
 
@@ -85,15 +82,6 @@ function RuntimeFacts(): React.JSX.Element {
 						components={{ version: <span className="font-mono" /> }}
 					/>
 				</p>
-				<a
-					href={`${info.repositoryUrl}/releases`}
-					target="_blank"
-					rel="noreferrer"
-					className={cn(INLINE_TARGET, "text-accent gap-2 text-sm hover:underline")}
-				>
-					{t("owner.releases")}
-					<ExternalLink size={14} aria-hidden="true" />
-				</a>
 			</Card>
 		</>
 	);

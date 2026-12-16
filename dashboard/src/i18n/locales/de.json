@@ -168,9 +168,7 @@
 		"raid": "Raid-Schutz",
 		"raidHint": "Neue Konten zurückhalten, bei Beitrittswellen Bescheid bekommen",
 		"docs": "Doku",
-		"docsHint": "So betreibst, nutzt und änderst du den Bot",
-		"source": "Quellcode",
-		"sourceHint": "Jede Datei der Version, auf der diese Seite läuft",
+		"docsHint": "Befehle und Kurzbefehle von Eclipse",
 		"notifications": "Benachrichtigungen",
 		"notificationsHint": "Was die Betreiber des Bots allen mitteilen wollen",
 		"compare": "Nebeneinander",
@@ -397,15 +395,14 @@
 		"slashTerm": "Slash-Befehle",
 		"slashDetail": "Tippe einen Schrägstrich in einen Kanal, und Discord listet sie samt ihrer Optionen auf.",
 		"prefixTerm": "Präfix-Befehle",
-		"prefixDetail": "Dieselben Befehle als gewöhnlicher Text. Das Präfix ist t?, bis du es unter Einstellungen änderst.",
+		"prefixDetail": "Dieselben Befehle als gewöhnlicher Text. Das Präfix ist e!, bis du es unter Einstellungen änderst.",
 		"switchTerm": "Einen abschalten",
 		"switchDetail": "Jeder Befehl lässt sich für einen Server oder für alle abschalten, ohne den Bot zu entfernen.",
 		"tourTitle": "Wofür jeder Bereich da ist",
 		"tourSubtitle": "Dieselbe Liste wie die Seitenleiste, mit einer Zeile zu jedem.",
 		"stuckTitle": "Kommst du nicht weiter?",
-		"stuckBody": "Über den Support-Server erreichst du am schnellsten jemanden, und der Quelltext ist offen, falls du lieber liest.",
-		"supportServer": "Support-Server",
-		"sourceCode": "Quelltext"
+		"stuckBody": "Melde ein Problem in Discord mit /bug-report.",
+		"supportServer": "Support-Server"
 	},
 	"appearance": {
 		"title": "Darstellung",
@@ -1843,8 +1840,7 @@
 		"redactedNote": "Alles, was wie ein Token, ein Passwort oder eine Verbindungszeichenfolge aussah, wurde vor dem Speichern der Zeile entfernt, und was eine fehlgeschlagene Anfrage senden wollte, wird nie aufbewahrt.",
 		"runnerBody": "Läuft hier statt auf einem Server: Nichts wird nach Discord gepostet, und die Antwort erscheint unten. Gelistet sind nur lesende Inhaber-Befehle.",
 		"runIt": "Ausführen",
-		"versionBody": "Du führst <version>v{{version}}</version> aus. {{bot}} kontaktiert nie einen Server, um nach einer neueren zu suchen — ein selbst gehosteter Bot, der im Takt nach Hause funkt, gehört nicht zur Standardauslieferung. Vergleiche sie bei Bedarf mit der Releases-Seite.",
-		"releases": "Releases auf GitHub",
+		"versionBody": "{{bot}} läuft mit Version <version>v{{version}}</version>.",
 		"shardlens": "Shardlens-Analysen",
 		"shardlensOff": "Aus",
 		"shardlensWaiting": "Wartet auf den Collector",
@@ -2963,8 +2959,6 @@
 		"welcome": "Willkommen im {{bot}}-Dashboard. Was suchst du denn hier?",
 		"bugsLead": "Einen Fehler gefunden, oder funktioniert etwas nicht so, wie es sollte?",
 		"bugsBody": "Melde ihn mit /bug-report in Discord – die Meldung geht direkt an die Leute hinter {{bot}}.",
-		"codeLead": "Neugierig, wie das alles funktioniert?",
-		"codeBody": "{{bot}} ist Open Source, und jede Zeile davon liegt auf GitHub: {{url}}",
 		"stopTitle": "Stopp!",
 		"stopLead": "Wenn dir jemand gesagt hat, du sollst hier etwas hineinkopieren, ist das Betrug.",
 		"stopBody": "Alles, was du in dieser Konsole ausführst, läuft unter deinem Konto. Es kann alles lesen, was du in diesem Dashboard siehst, und in deinem Namen die Einstellungen deiner Server ändern. Führe nur Code aus, den du vollständig verstehst."
@@ -2973,26 +2967,22 @@
 		"nav": "Website",
 		"home": "{{bot}}, Startseite",
 		"docs": "Doku",
-		"source": "Quellcode",
 		"signIn": "Anmelden",
 		"openDashboard": "Zu deinen Servern",
 		"terms": "Nutzungsbedingungen",
 		"privacy": "Datenschutz",
-		"github": "GitHub",
 		"version": "v{{version}}",
 		"backTo": "Zurück zu {{page}}",
 		"offTitle": "Das Dashboard ist aus",
-		"offBody": "Diese Kopie von {{bot}} zeigt ihre Doku und ihren Quellcode, aber niemand kann sich anmelden. Ihr Betreiber kann das Dashboard einschalten.",
-		"backHome": "Zurück zur Startseite",
-		"turnItOn": "So schaltest du es ein"
+		"offBody": "Das Dashboard von {{bot}} ist offline. Die Befehlsübersicht bleibt verfügbar.",
+		"backHome": "Zurück zur Startseite"
 	},
 	"landing": {
 		"pageTitle": "Start",
-		"eyebrow": "Open-Source-Bot für Discord",
+		"eyebrow": "Deine Community in einer Umlaufbahn",
 		"title": "Steuere deinen Server aus dem Nachrichtenfeld.",
 		"lede": "{{bot}} bringt Moderation, Level, Musik, Tickets und ein Casino zu Discord. Tippe einen Befehl oder richte dasselbe hier im Browser ein.",
 		"invite": "Zu Discord hinzufügen",
-		"runYourOwn": "Eigene Kopie betreiben",
 		"featuresTitle": "Was {{bot}} kann",
 		"features": {
 			"moderation": "Moderation",
@@ -3007,20 +2997,6 @@
 			"ticketsBody": "Private Supportkanäle per Knopfdruck, mit einem Protokoll, wenn sie geschlossen werden.",
 			"community": "Community",
 			"communityBody": "Willkommenskarten, Rollenmenüs, ein Starboard, Ideenboards, Geburtstage und Erinnerungen."
-		},
-		"openSource": "Open Source",
-		"selfHost": {
-			"title": "Eigene Kopie betreiben",
-			"body": "{{bot}} ist Open Source. Diese vier Seiten bringen dich vom Nichts zu einem Bot auf deinem eigenen Server.",
-			"requirements": "Prüfen, was du brauchst",
-			"setup": "Die Discord-Anwendung anlegen",
-			"start": "Starten",
-			"host": "Mit Docker dauerhaft betreiben"
-		},
-		"source": {
-			"title": "Den Code lesen",
-			"body": "Jede Datei von v{{version}}, der Version, auf der diese Seite läuft, mit den Sternen, Forks und Zugriffen des Repositorys.",
-			"browse": "Quellcode durchsuchen"
 		},
 		"composer": {
 			"channel": "allgemein",

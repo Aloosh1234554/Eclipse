@@ -1,14 +1,10 @@
 ---
 id: self-hosting
-title: Running your own copy
+title: تخصيص Eclipse في سيرفرك
 topic: getting-started
-keywords: self host, host, hosting, run my own, source code, open source, fork, deploy, own version, own copy, github, licence, license, sell, credit
-questions: Can I host my own version? | Is the bot open source? | Where is the source code? | Can I sell the bot?
+keywords: self host, hosting, own version, own copy, إعداد, نسخة, تخصيص, استضافة
+questions: Can I host my own version? | How can I customize Eclipse? | شلون أخصص البوت لسيرفري؟ | هل أحتاج إلى استضافة؟
 ---
-{bot} is open source, so you can run your own copy. The setup guide is in the [source repository]({repository}).
+ما تحتاج تستضيف نسخة خاصة حتى تستخدم Eclipse بسيرفرك. لاستعراض ميزات {bot} استخدم `/help` أو `{prefix}مساعدة` داخل ديسكورد. يستطيع مدير السيرفر تخصيص الميزات من لوحة التحكم إذا كانت مفعّلة.
 
-The code is published under the MIT licence:
-- You may use it, change it, share it and sell it.
-- The copyright notice naming its original author, and the licence itself, have to stay in every copy.
-
-This assistant helps with using the bot and its dashboard, not with hosting it.
+يمكنك إرسال اقتراح عبر `/suggest` أو الإبلاغ عن مشكلة عبر `/bug-report`.

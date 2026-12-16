@@ -16,8 +16,7 @@ import { toError } from "@core/errors";
 import { findBlacklistEntry } from "@database/repositories/blacklistRepository";
 import { getPrefix } from "@database/repositories/prefixRepository";
 import { dashboardUrl } from "@lib/bot/dashboard.util";
-import { projectLinkButtons } from "@lib/bot/projectLinks.util";
-import { linkButton, row } from "@lib/discord/components.util";
+import { projectLinkRows } from "@lib/bot/projectLinks.util";
 import { embed } from "@lib/discord/embeds.util";
 import { escapeMarkdown } from "@lib/format/format.util";
 
@@ -93,17 +92,13 @@ export function inviterGreeting(facts: GreetingFacts): MessageCreateOptions {
 			: "**افتح لوحة التحكم** لاختيار قنوات الترحيب والسجلات وتخصيص المزايا.";
 
 	const lines = [
-		"أهلاً بك في مدار Eclipse ✦",
+		"✦ أهلاً بك في Eclipse",
 		"",
-		`**تصفّح الأوامر** عبر \`/help\` أو \`${facts.prefix}help\`.`,
+		`**تصفّح الأوامر** عبر \`/help\` أو \`${facts.prefix}مساعدة\`.`,
 		setUp,
 		`**غيّر البادئة** عبر \`/prefix\` إذا كان بوت آخر يستخدم \`${facts.prefix}\`.`,
 		"",
 		`-# وصلتك هذه الرسالة لأنك أضفت ${facts.bot} إلى ${server}.`,
-	];
-	const buttons = [
-		...(facts.setupUrl === null ? [] : [linkButton("إعداد السيرفر", facts.setupUrl)]),
-		...projectLinkButtons(),
 	];
 
 	return {
@@ -114,7 +109,7 @@ export function inviterGreeting(facts: GreetingFacts): MessageCreateOptions {
 				description: lines.join("\n"),
 			}),
 		],
-		components: [row(...buttons)],
+		components: projectLinkRows(facts.setupUrl),
 	};
 }
 

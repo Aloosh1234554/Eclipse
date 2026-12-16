@@ -23,7 +23,7 @@ const CSP = [
 ].join("; ");
 
 /** The website's own pages, which are there to be found; a source file is not, so no crawler walks GitHub through the bot. */
-const INDEXABLE = /^\/(?:docs(?:\/[\w-]+)?|source-code|terms|privacy)?\/?$/;
+const INDEXABLE = /^\/(?:docs(?:\/[\w-]+)?|terms|privacy)?\/?$/;
 
 export function indexable(path: string): boolean {
 	return INDEXABLE.test(path);

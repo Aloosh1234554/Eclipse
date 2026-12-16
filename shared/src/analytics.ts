@@ -146,7 +146,7 @@ export interface RuntimeInfo {
 	startedAt: string;
 	uptimeMs: number;
 	memoryMb: { heapUsed: number; heapTotal: number; rss: number };
-	repositoryUrl: string;
+	repositoryUrl?: string;
 	commands: number;
 	events: number;
 	guilds: number;

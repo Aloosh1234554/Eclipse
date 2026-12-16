@@ -1,8 +1,8 @@
 import "@testing-library/jest-dom";
 import { configure } from "@testing-library/react";
 import { setupServer } from "msw/node";
+import { i18next } from "@/i18n";
 import { handlers } from "@/test/handlers";
-import "@/i18n";
 
 // A loaded CI runner can push a render past the 1s default.
 configure({ asyncUtilTimeout: 3_000 });
@@ -10,14 +10,16 @@ configure({ asyncUtilTimeout: 3_000 });
 export const server = setupServer(...handlers);
 
 // "error" rather than "warn": a request nothing handles is a test lying about what the API does.
-beforeAll(() => {
+beforeAll(async () => {
+	// Fixtures that assert English labels run in English, independent of the visitor default.
+	await i18next.changeLanguage("en");
 	server.listen({ onUnhandledFrame: "error" });
 });
 
 afterEach(() => {
 	server.resetHandlers();
 	// Any test that renders the shell remembers the bot's look, which would answer the next test before its request did.
-	localStorage.removeItem("testify:botLook");
+	localStorage.removeItem("eclipse:botLook");
 });
 
 afterAll(() => {

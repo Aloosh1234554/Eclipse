@@ -25,7 +25,6 @@ describe("the pages outside the sign-in gate", () => {
 				"/docs/guides/:articleId",
 				"/privacy",
 				"/sign-in",
-				"/source-code/*",
 				"/status",
 				"/terms",
 			].sort(),

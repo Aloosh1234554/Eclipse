@@ -25,7 +25,7 @@ export interface InstanceOperator {
 
 export interface SiteInfo {
 	dashboard: boolean;
-	repository: string;
+	repository?: string;
 	version: string;
 	/** What `DISABLED_FEATURES` switched off, so the pages leave out what the bot no longer does. */
 	featuresOff: BotFeature[];
