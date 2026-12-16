@@ -18,6 +18,7 @@ import {
 	MINIMUM_NODE,
 	nodeTooOld,
 	printStartupFailure,
+	reportEgressIp,
 	shardlensLine,
 	startShardlens,
 	websiteLine,
@@ -25,6 +26,10 @@ import {
 import { BOT_FEATURE_KEYS, BOT_FEATURES, switchedOff } from "@testify/shared";
 
 async function main(): Promise<void> {
+	const report = new BootReport().stopWhen(isShuttingDown);
+	// An Atlas allow-list entry can be needed before even the first connection succeeds.
+	if (process.argv.slice(2).includes("--log-egress-ip")) await reportEgressIp(report);
+
 	const env = loadEnv();
 	const instance = instanceFile(env);
 	loadInstance(env);
@@ -34,7 +39,6 @@ async function main(): Promise<void> {
 	const client = new TestifyClient(env, logger);
 	handleProcessSignals(client);
 
-	const report = new BootReport().stopWhen(isShuttingDown);
 	report.header({
 		name: botName(),
 		version: botVersion(),

@@ -81,7 +81,7 @@ describe("fetchJson", () => {
 
 		// The detail lives on `cause`, so a schema mismatch never reaches chat.
 		expect(error).toBeInstanceOf(ServiceError);
-		expect((error as ServiceError).message).toBe("svc is not responding");
+		expect((error as ServiceError).message).toBe("svc لا يستجيب");
 		expect(String((error as ServiceError).cause)).toMatch(/Unexpected response shape/);
 	});
 });

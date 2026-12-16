@@ -72,8 +72,8 @@ export function explainConnectionFailure(error: unknown, uri: string): string {
 		return [
 			"The database did not answer in time.",
 			"",
-			"The usual cause is that your IP address is not allowed. In Atlas go to",
-			"Network Access and add your current IP, or 0.0.0.0/0 while you are testing.",
+			"Check the Atlas Network Access IP list for the address of the machine running the bot.",
+			"On Aiven, check the latest ECLIPSE_EGRESS_IPV4 line in the runtime logs.",
 		].join("\n");
 	}
 

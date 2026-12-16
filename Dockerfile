@@ -42,4 +42,4 @@ COPY --from=build /app/LICENSE ./LICENSE
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 CMD ["node", "dist/healthcheck.js"]
-CMD ["node", "dist/index.js"]
+CMD ["node", "dist/index.js", "--log-egress-ip"]

@@ -11,7 +11,10 @@
 1. اربط مستودعك الخاص واختر فرع `eclipse-ar` وملف `Dockerfile` من الجذر. اختر نسخة تشغيل واحدة ومنفذ HTTP رقم `3000`.
 2. فعّل **Server Members Intent** و**Message Content Intent** في تطبيق ديسكورد. جهّز قاعدة MongoDB 7 أو أحدث يمكن للتطبيق الوصول إليها.
 3. أضف `DISCORD_TOKEN` و`MONGODB_URI` كأسرار في إعدادات التطبيق. أضف `DISCORD_CLIENT_ID` لمعرّف التطبيق و`DISCORD_OWNER_IDS` لمعرّف مالك البوت. احتفظ ببيانات الدخول خارج المستودع.
-4. راجع التكلفة قبل النشر. بعد تشغيل البوت تحقّق من اتصال ديسكورد وقاعدة البيانات عبر `/api/health`. تفعيل لوحة الإدارة اختياري، ويتطلب عنوان HTTPS وإعداد OAuth2 كما في الدليل العربي.
+4. راجع التكلفة قبل النشر. افتح سجلات التشغيل في Aiven وابحث عن `ECLIPSE_EGRESS_IPV4=` حتى لو فشل أول اتصال. في MongoDB Atlas افتح **Database & Network Access → IP Access List → Add IP Address** وأضف العنوان الرقمي وحده. إذا توقف البوت بعد محاولات الاتصال، أعد تشغيله بعد أن تصبح القاعدة نشطة.
+5. تحقق من اتصال ديسكورد وقاعدة البيانات عبر `/api/health`. تفعيل لوحة الإدارة اختياري، ويتطلب عنوان HTTPS وإعداد OAuth2 كما في الدليل العربي.
+
+يشغّل ملف Docker الخيار `--log-egress-ip` عند كل بدء. يستعلم عن عنوان خروج IPv4 عبر HTTPS من ipify ثم من AWS عند الحاجة، دون إرسال بيانات الدخول. لا يفعل التشغيل العادي عبر `npm start` ذلك. قد يتغير العنوان بعد إعادة النشر أو يختلف باختلاف مسار الشبكة. إذا عاد خطأ الاتصال، راجع أحدث سجل وقائمة السماح وتأكد من عنوان الخروج لدى Aiven.
 
 <details>
 <summary>التوثيق التقني للمشروع الأصلي باللغة الإنجليزية</summary>
@@ -265,7 +268,7 @@ Testify keeps everything in MongoDB 7.0 or newer. The free tier is plenty.
 1. Sign up at [MongoDB Atlas](https://www.mongodb.com/cloud/atlas/register).
 2. Create a **free M0 cluster**.
 3. Under **Database Access**, create a database user and save the password.
-4. Under **Network Access**, click **Add IP Address** and choose **Allow access from anywhere**.
+4. Under **Network Access**, click **Add IP Address** and add the outgoing address of the host running the bot.
 5. Back on **Database**, click **Connect → Drivers** and copy the connection string.
 6. Replace `<password>` in it with your database user's password.
 

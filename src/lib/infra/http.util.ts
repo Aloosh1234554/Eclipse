@@ -7,6 +7,7 @@ import { recordOutcome } from "@lib/infra/serviceHealth.util";
 
 interface RequestOptions {
 	method?: string;
+	redirect?: RequestInit["redirect"];
 	headers?: Record<string, string>;
 	body?: string;
 	timeoutMs?: number;
@@ -35,6 +36,7 @@ export async function fetchRaw(service: string, url: string, options: RequestOpt
 	try {
 		const response = await fetch(withQuery(url, options.query), {
 			method: options.method ?? "GET",
+			...(options.redirect !== undefined ? { redirect: options.redirect } : {}),
 			...(options.headers !== undefined ? { headers: options.headers } : {}),
 			...(options.body !== undefined ? { body: options.body } : {}),
 			signal: AbortSignal.timeout(options.timeoutMs ?? LIMITS.externalApiTimeoutMs),
