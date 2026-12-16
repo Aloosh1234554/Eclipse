@@ -6,6 +6,7 @@ import { OWNER_TABS } from "@/features/owner/owner.types";
 import { OwnerPage } from "@/features/owner/OwnerPage";
 import { formatUptime } from "@/lib/datetime";
 import { expectNoViolations } from "@/test/axe";
+import { helper } from "@/test/fixtures/access";
 import { guildDetail } from "@/test/fixtures/owner";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { server } from "@/test/setup";
@@ -53,6 +54,67 @@ describe("formatUptime", () => {
 });
 
 describe("the owner console", () => {
+	it("previews a member and grants only the chosen screens on the selected server", async () => {
+		const user = userEvent.setup();
+		const posted: unknown[] = [];
+		useOwnerApi([row()]);
+		server.use(
+			http.get("/api/control/guilds/:guildId", () => HttpResponse.json(guildDetail)),
+			http.get(`/api/guilds/${guildDetail.id}/members/search`, () =>
+				HttpResponse.json([{ ...helper, displayName: "Eclipse helper" }]),
+			),
+			http.post("/api/guilds/:guildId/access", async ({ request, params }) => {
+				posted.push([params.guildId, await request.json()]);
+				return HttpResponse.json({ ...helper, areas: ["welcome", "tickets"] }, { status: 201 });
+			}),
+		);
+		renderWithProviders(<OwnerPage />, { path: "/owner" });
+		await user.click(await screen.findByRole("button", { name: "Test Server" }));
+		await user.click(await screen.findByRole("button", { name: "Give someone access" }));
+		expect(screen.getByRole("link", { name: "People with access" })).toHaveAttribute(
+			"href",
+			`/guilds/${guildDetail.id}/access`,
+		);
+		await user.type(screen.getByLabelText(/their user id/i), helper.userId);
+		expect(await screen.findByText("Eclipse helper")).toBeInTheDocument();
+		await user.click(screen.getByRole("checkbox", { name: "Welcome" }));
+		await user.click(screen.getByRole("checkbox", { name: "Tickets" }));
+		await user.click(screen.getByRole("button", { name: "Give access to 2 screens" }));
+		expect(await screen.findByRole("link", { name: "@helper" })).toHaveAttribute(
+			"href",
+			`/guilds/${guildDetail.id}/access/${helper.userId}`,
+		);
+		expect(posted).toEqual([[guildDetail.id, { userId: helper.userId, areas: ["welcome", "tickets"] }]]);
+		expect(screen.getByLabelText(/their user id/i)).toHaveValue("");
+	});
+
+	it("drops the previous server's draft when the owner changes servers", async () => {
+		const user = userEvent.setup();
+		const other = row({ id: "900000000000000002", name: "Other Server" });
+		useOwnerApi([row(), other]);
+		server.use(
+			http.get("/api/control/guilds/:guildId", ({ params }) =>
+				HttpResponse.json(params.guildId === other.id ? { ...guildDetail, ...other } : guildDetail),
+			),
+		);
+		renderWithProviders(<OwnerPage />, { path: "/owner" });
+		await user.click(await screen.findByRole("button", { name: "Test Server" }));
+		await user.click(await screen.findByRole("button", { name: "Give someone access" }));
+		await user.type(screen.getByLabelText(/their user id/i), helper.userId);
+		await user.click(screen.getByRole("button", { name: "Select all" }));
+		expect(screen.getByRole("checkbox", { name: "Tickets" })).toBeChecked();
+		await user.click(screen.getByRole("button", { name: "Other Server" }));
+		await waitFor(() =>
+			expect(screen.getByRole("link", { name: "People with access" })).toHaveAttribute(
+				"href",
+				`/guilds/${other.id}/access`,
+			),
+		);
+		await user.click(screen.getByRole("button", { name: "Give someone access" }));
+		expect(screen.getByLabelText(/their user id/i)).toHaveValue("");
+		expect(screen.getByRole("checkbox", { name: "Tickets" })).not.toBeChecked();
+	});
+
 	/** The question this screen exists to answer: which of my servers has never configured anything. */
 	it("calls out a server with nothing set up", async () => {
 		useOwnerApi([row({ configured: [] })]);

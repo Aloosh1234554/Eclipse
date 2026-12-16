@@ -1,11 +1,12 @@
 import { type OwnerGuildDetail } from "@testify/shared";
-import { BarChart3, ExternalLink, LogOut, X } from "lucide-react";
+import { BarChart3, ExternalLink, KeyRound, LogOut, UserPlus, X } from "lucide-react";
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { ErrorState } from "@/app/ErrorState";
 import { FIELD, Field, Refusal, Warning } from "@/components/form";
 import { Avatar, Badge, Button, Card, DataList, Figure, Skeleton } from "@/components/primitives";
+import { GrantAccess } from "@/features/access/components/GrantAccess";
 import { permissionLabel } from "@/features/commands/permissions.labels";
 import { featureLabel } from "@/features/guild-overview/featureStatus.labels";
 import { CountsUnavailable } from "@/features/owner/components/AnalyticsNotice";
@@ -89,6 +90,8 @@ export function GuildDetail({ guildId, onClose }: { guildId: string; onClose: ()
 				</Warning>
 			)}
 
+			<ServerAccess key={guild.id} guild={guild} />
+
 			<div className="flex flex-wrap gap-x-6 gap-y-2">
 				<Link
 					to={`?tab=usage&guild=${guild.id}`}
@@ -105,6 +108,29 @@ export function GuildDetail({ guildId, onClose }: { guildId: string; onClose: ()
 
 			<LeaveServer guild={guild} onLeft={onClose} />
 		</Card>
+	);
+}
+
+function ServerAccess({ guild }: { guild: OwnerGuildDetail }): React.JSX.Element {
+	const { t } = useTranslation();
+	const [open, setOpen] = useState(false);
+	return (
+		<div className="flex flex-col gap-3">
+			<div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+				<Button aria-expanded={open} onClick={() => setOpen(!open)}>
+					<UserPlus size={16} aria-hidden="true" />
+					{t("access.addTitle")}
+				</Button>
+				<Link
+					to={`/guilds/${guild.id}/access`}
+					className="text-accent inline-flex min-h-11 items-center gap-2 text-sm hover:underline"
+				>
+					<KeyRound size={16} aria-hidden="true" />
+					{t("access.peopleTitle")}
+				</Link>
+			</div>
+			{open && <GrantAccess guildId={guild.id} guildName={guild.name} />}
+		</div>
 	);
 }
 

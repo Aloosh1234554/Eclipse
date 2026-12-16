@@ -16,6 +16,17 @@ function renderPage() {
 }
 
 describe("the dashboard access screen", () => {
+	it("selects and clears available screens without granting anything on its own", async () => {
+		const user = userEvent.setup();
+		renderPage();
+		await user.click(await screen.findByRole("button", { name: "Select all" }));
+		expect(screen.getByRole("checkbox", { name: "AutoMod" })).toBeChecked();
+		expect(screen.getByRole("checkbox", { name: "Tickets" })).toBeChecked();
+		expect(screen.getByRole("button", { name: /give access/i })).toBeDisabled();
+		await user.click(screen.getByRole("button", { name: "Clear all" }));
+		expect(screen.getByRole("checkbox", { name: "Tickets" })).not.toBeChecked();
+	});
+
 	it("lists who has access, what they can open, who gave it and when they were last here", async () => {
 		const { container } = renderPage();
 

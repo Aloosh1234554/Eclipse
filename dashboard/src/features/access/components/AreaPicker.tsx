@@ -2,6 +2,7 @@ import { type AccessArea } from "@testify/shared";
 import { useId, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { CHECK_ROW } from "@/components/form";
+import { Button } from "@/components/primitives";
 import { areaGroups, inOrder } from "@/features/access/access.utils";
 import { useFeaturesOff } from "@/features/site/useFeaturesOff";
 import { cn } from "@/lib/cn";
@@ -21,9 +22,27 @@ export function AreaPicker({
 	const featuresOff = useFeaturesOff();
 	const groups = useMemo(() => areaGroups(featuresOff), [featuresOff]);
 	const chosen = new Set(value);
+	const visible = inOrder(groups.flatMap((group) => group.choices.map((choice) => choice.area)));
+	const selected = visible.filter((area) => chosen.has(area)).length;
+	const allSelected = selected === visible.length;
 
 	return (
 		<div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+			<div className="col-span-full flex flex-wrap items-center justify-between gap-2">
+				<span className="text-muted-foreground text-sm tabular-nums" aria-live="polite">
+					{t("common.chosen", { count: selected, max: visible.length })}
+				</span>
+				<Button
+					variant="secondary"
+					disabled={disabled || visible.length === 0}
+					onClick={() => {
+						// Leave previously saved screens for disabled modules alone when editing an existing grant.
+						onChange(inOrder(allSelected ? value.filter((area) => !visible.includes(area)) : [...value, ...visible]));
+					}}
+				>
+					{allSelected ? t("auditLog.clearAll") : t("auditLog.selectAll")}
+				</Button>
+			</div>
 			{groups.map((group) => {
 				const areas = group.choices.map((choice) => choice.area);
 				const all = areas.every((area) => chosen.has(area));
@@ -47,7 +66,7 @@ export function AreaPicker({
 							<span id={headingId}>{t(group.labelKey)}</span>
 						</label>
 						{group.choices.map(({ area, labelKey, icon: Icon }) => (
-							<label key={area} className={cn(CHECK_ROW, "pl-8", !disabled && "hover:bg-muted cursor-pointer")}>
+							<label key={area} className={cn(CHECK_ROW, "ps-8", !disabled && "hover:bg-muted cursor-pointer")}>
 								<input
 									type="checkbox"
 									checked={chosen.has(area)}

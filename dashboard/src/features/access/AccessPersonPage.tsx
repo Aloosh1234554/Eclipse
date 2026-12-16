@@ -53,7 +53,7 @@ export function AccessPersonPage(): React.JSX.Element {
 		<>
 			<PageHeader server={overview.data} title={who.username} subtitle={t("access.personSubtitle")} back={back} />
 			<Facts person={who} />
-			<Screens key={who.areas.join()} guildId={guildId} person={who} />
+			<Screens key={`${guildId}:${who.userId}:${who.areas.join()}`} guildId={guildId} person={who} />
 
 			<section aria-labelledby="access-activity" className="flex flex-col gap-3">
 				<SectionHeading as="h2" id="access-activity" count={items.length}>
