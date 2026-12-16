@@ -1,0 +1,177 @@
+import { type Guild, type GuildMember, type User } from "discord.js";
+import { DAY_MS } from "@config/constants";
+import { strings } from "@config/strings";
+import { theme } from "@config/theme";
+import { type TestifyClient } from "@core/client";
+import { UserFacingError } from "@core/errors";
+import { deactivateSoftban, getActiveSoftban } from "@database/repositories/moderationRepository";
+import { appealLink } from "@lib/appeals/appealLink.util";
+import { formatDurationLong } from "@lib/format/format.util";
+import { recordCase } from "@lib/moderation/caseActions.util";
+import { auditReason, dmEmbed, notifyTarget } from "@lib/moderation/moderationActions.util";
+
+/** Kicking, banning and timing out, shared by the commands and the dashboard so each checks, notifies and records the same way. */
+
+interface Sanctioned {
+	notified: boolean;
+}
+
+export interface Moderator {
+	id: string;
+	name: string;
+}
+
+export function moderatorOf(user: { id: string; username: string }): Moderator {
+	return { id: user.id, name: user.username };
+}
+
+/** Discord's ceiling on a timeout. */
+const MAX_TIMEOUT_MS = 28 * DAY_MS;
+
+/** The DM goes first, because once they are out of the server the bot can no longer reach them. */
+export async function kickMember(
+	guild: Guild,
+	member: GuildMember,
+	moderator: Moderator,
+	reason: string,
+): Promise<Sanctioned> {
+	if (!member.kickable) throw new UserFacingError(strings.moderation.notModeratable);
+
+	const notified = await notifyTarget(
+		member.user,
+		dmEmbed({
+			action: `kicked from ${guild.name}`,
+			emoji: theme.emoji.moderation,
+			guild,
+			moderator: { username: moderator.name },
+			reason,
+		}),
+	);
+
+	await member.kick(auditReason(`${moderator.name}: ${reason}`));
+	await recordCase(guild, { action: "kick", user: member.user, moderator, reason });
+
+	return { notified };
+}
+
+/** Works on somebody who has already left, which is the one case a kick cannot cover. */
+export async function banUser(
+	guild: Guild,
+	user: User,
+	member: GuildMember | null,
+	moderator: Moderator,
+	reason: string,
+	deleteDays = 0,
+): Promise<Sanctioned> {
+	if (member !== null && !member.bannable) throw new UserFacingError(strings.moderation.notModeratable);
+
+	const existing = await guild.bans.fetch(user.id).catch(() => null);
+	if (existing !== null) throw new UserFacingError(`${user.username} تم حظر ذلك بالفعل.`);
+
+	const appeal = member === null ? null : await appealLink(guild.client as TestifyClient, guild.id);
+	const notified =
+		member === null
+			? false
+			: await notifyTarget(
+					user,
+					dmEmbed({
+						action: `banned from ${guild.name}`,
+						emoji: theme.emoji.moderation,
+						guild,
+						moderator: { username: moderator.name },
+						reason,
+						...(appeal === null
+							? {}
+							: { extra: [{ name: "Appeal", value: `Sign in at ${appeal} to ask for the ban to be lifted.` }] }),
+					}),
+				);
+
+	await guild.members.ban(user.id, {
+		reason: auditReason(`${moderator.name}: ${reason}`),
+		deleteMessageSeconds: deleteDays * 86_400,
+	});
+	await recordCase(guild, { action: "ban", user, moderator, reason });
+
+	return { notified };
+}
+
+/** The user the ban was on, which a lookup by id is the only way to name once they are gone. */
+export async function unbanUser(guild: Guild, userId: string, moderator: Moderator, reason: string): Promise<User> {
+	const ban = await guild.bans.fetch(userId).catch(() => null);
+	if (ban === null) throw new UserFacingError("هذا المستخدم ليس محظورًا في هذا السيرفر.");
+
+	await guild.bans.remove(userId, auditReason(`${moderator.name}: ${reason}`));
+	await recordCase(guild, { action: "unban", user: ban.user, moderator, reason });
+
+	return ban.user;
+}
+
+export async function timeoutMember(
+	guild: Guild,
+	member: GuildMember,
+	moderator: Moderator,
+	durationMs: number,
+	reason: string,
+): Promise<Sanctioned> {
+	if (durationMs <= 0) throw new UserFacingError("هذه المدة غير صالحة حاول شيئاً مثل `10m`, `2h` أو `3d`.");
+	if (durationMs > MAX_TIMEOUT_MS) throw new UserFacingError("تسمح \"ديسكورد\" فقط بتوقيت يصل إلى 28 يوماً.");
+	if (!member.moderatable) throw new UserFacingError(strings.moderation.notModeratable);
+
+	const notified = await notifyTarget(
+		member.user,
+		dmEmbed({
+			action: `timed out in ${guild.name}`,
+			emoji: theme.emoji.moderation,
+			guild,
+			moderator: { username: moderator.name },
+			reason,
+			extra: [{ name: "المدة", value: formatDurationLong(durationMs), inline: true }],
+		}),
+	);
+
+	await member.timeout(durationMs, auditReason(`${moderator.name}: ${reason}`));
+	await recordCase(guild, { action: "timeout", user: member.user, moderator, reason, durationMs });
+
+	return { notified };
+}
+
+export async function removeTimeout(
+	guild: Guild,
+	member: GuildMember,
+	moderator: Moderator,
+	reason: string,
+): Promise<Sanctioned> {
+	// Discord leaves a timeout that has run out in the past rather than clearing it.
+	if ((member.communicationDisabledUntilTimestamp ?? 0) <= Date.now()) {
+		throw new UserFacingError(`${member.user.username} لم يتم توقيتها حالياً.`);
+	}
+	if (!member.moderatable) throw new UserFacingError(strings.moderation.notModeratable);
+
+	await member.timeout(null, auditReason(`${moderator.name}: ${reason}`));
+	const notified = await notifyTarget(
+		member.user,
+		dmEmbed({
+			headline: `وقتك في ${guild.name} تم رفعها`,
+			emoji: theme.emoji.success,
+			guild,
+			moderator: { username: moderator.name },
+			reason,
+		}),
+	);
+	await recordCase(guild, { action: "untimeout", user: member.user, moderator, reason });
+
+	return { notified };
+}
+
+/** Lifts a softban early: the Discord ban first, because the record is what the sweep job reads. */
+export async function revokeSoftban(guild: Guild, userId: string, by: Moderator): Promise<boolean> {
+	if ((await getActiveSoftban(guild.id, userId)) === null) return false;
+
+	const ban = await guild.bans.fetch(userId).catch(() => null);
+	await guild.bans.remove(userId, `تم رفع الحظر اللذيذ مبكراً من قبل ${by.name}`).catch(() => null);
+	const lifted = await deactivateSoftban(guild.id, userId);
+
+	if (ban !== null)
+		await recordCase(guild, { action: "unban", user: ban.user, moderator: by, reason: "تم رفع الحظر السلبي مبكراً" });
+	return lifted;
+}

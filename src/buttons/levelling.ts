@@ -1,0 +1,221 @@
+import { PermissionFlagsBits } from "discord.js";
+import { defineButton } from "@core/button";
+import { UserFacingError } from "@core/errors";
+import { deleteLevelSettings, getLevelSettings, saveLevelSettings } from "@database/repositories/levelRepository";
+import { modalForm, pickedChannelId, redrawPanel } from "@lib/discord";
+import {
+	isLevelTab,
+	LEVEL_LIMITS,
+	LEVEL_PANEL_ID,
+	type LevelConfig,
+	levelPanel,
+	type LevelPanelState,
+	type LevelTab,
+	nextMultiplier,
+	normaliseSettings,
+	withBoost,
+	withReward,
+} from "@lib/levelling";
+import { chooserProblem } from "@lib/roles";
+import { parseWholeNumber, recordsSettings } from "@lib/settings";
+
+async function currentConfig(guildId: string): Promise<LevelConfig> {
+	return normaliseSettings(await getLevelSettings(guildId));
+}
+
+/** Only the fields the panel owns, so a write cannot clear something it never showed. */
+async function persist(guildId: string, config: LevelConfig): Promise<void> {
+	await saveLevelSettings(guildId, {
+		isDisabled: !config.enabled,
+		boosts: config.boosts,
+		rewards: config.rewards,
+		stackRewards: config.stackRewards,
+		levelUpChannelId: config.levelUpChannelId,
+		announce: config.announce,
+		ignoredChannelIds: config.ignoredChannelIds,
+		ignoredRoleIds: config.ignoredRoleIds,
+	});
+}
+
+export default recordsSettings(
+	["levelling.update"],
+	defineButton({
+		id: LEVEL_PANEL_ID,
+		ownerOnly: true,
+
+		async run(interaction, context) {
+			if (interaction.guild === null) return;
+
+			if (interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild) !== true) {
+				throw new UserFacingError("تحتاج إلى إدارة السيرفر الإذن لتغيير إعدادات المستويات.");
+			}
+
+			const guildId = interaction.guild.id;
+			const ownerId = interaction.user.id;
+			const [first] = context.args;
+			const tab: LevelTab = first !== undefined && isLevelTab(first) ? first : "overview";
+			const config = await currentConfig(guildId);
+
+			/** A reward is handed to whoever reaches the level, so it asks what the dashboard does of whoever chooses it. */
+			const refuseReward = async (roleId: string): Promise<void> => {
+				const guild = interaction.guild;
+				const member = guild === null ? null : await guild.members.fetch(ownerId).catch(() => null);
+				if (guild === null || member === null) throw new UserFacingError("لم أجدك في هذا السيرفر.");
+				const problem = chooserProblem(member, roleId, guild);
+				if (problem !== null) throw new UserFacingError(problem);
+			};
+
+			const show = async (next: LevelConfig, note?: string): Promise<void> => {
+				const state: LevelPanelState = { tab, config: next, ...(note !== undefined ? { note } : {}) };
+				await redrawPanel(interaction, levelPanel(state, ownerId));
+			};
+
+			const save = async (next: LevelConfig, note?: string): Promise<void> => {
+				await persist(guildId, next);
+				await show(next, note);
+			};
+
+			switch (context.action) {
+				case "tab":
+					await show(config);
+					return;
+
+				case "toggle":
+					await save(
+						{ ...config, enabled: !config.enabled },
+						config.enabled ? "إنّه لا يُمكن التسعير، ويتم الاحتفاظ بالـ (إكس بي) المكتسب بالفعل." : "-تدخل المستويات.",
+					);
+					return;
+
+				case "announce":
+					await save({ ...config, announce: !config.announce }, config.announce ? "-تسلّم مستويات الصمت." : undefined);
+					return;
+
+				case "here":
+					await save({ ...config, levelUpChannelId: null }, "يتم الإعلان عن رفع مستويات كل مكان كان يتحدث فيه العضو.");
+					return;
+
+				case "reset": {
+					await deleteLevelSettings(guildId);
+					await show(await currentConfig(guildId), "إعداداتها نظيفة، XP غير متأثرة.");
+					return;
+				}
+
+				case "channel": {
+					const channelId = await pickedChannelId(interaction, interaction.guild);
+					if (channelId === null) return;
+
+					await save({ ...config, levelUpChannelId: channelId });
+					return;
+				}
+
+				case "boost-roles": {
+					if (!interaction.isRoleSelectMenu()) return;
+
+					// New boost roles start at ×2, since ×1 would do nothing.
+					const chosen = interaction.values;
+					const boosts = chosen.map(
+						(roleId) => config.boosts.find((boost) => boost.roleId === roleId) ?? { roleId, multiplier: 2 },
+					);
+
+					await save({ ...config, boosts: boosts.slice(0, LEVEL_LIMITS.maxBoosts) });
+					return;
+				}
+
+				case "cycle": {
+					const [, roleId] = context.args;
+					if (roleId === undefined) return;
+
+					const boost = config.boosts.find((entry) => entry.roleId === roleId);
+					if (boost === undefined) throw new UserFacingError("هذا الرتبة لا يزيد من التشجيع إعادة فتح اللوحة.");
+
+					await save({ ...config, boosts: withBoost(config.boosts, roleId, nextMultiplier(boost.multiplier)) });
+					return;
+				}
+
+				case "reward-role": {
+					if (!interaction.isRoleSelectMenu()) return;
+
+					const [roleId] = interaction.values;
+					if (roleId === undefined) return;
+					await refuseReward(roleId);
+
+					await interaction.showModal(
+						modalForm({
+							id: LEVEL_PANEL_ID,
+							action: "reward-level",
+							args: [tab, roleId, ownerId],
+							title: "أعطيه هذا الرتبة على أي مستوى؟",
+							fields: [
+								{
+									id: "level",
+									label: `المستوى (1 إلى ${LEVEL_LIMITS.maxRewardLevel})`,
+									placeholder: "10",
+									maxLength: 3,
+								},
+							],
+						}),
+					);
+					return;
+				}
+
+				case "reward-level": {
+					if (!interaction.isModalSubmit()) return;
+
+					const [, roleId] = context.args;
+					if (roleId === undefined) return;
+					await refuseReward(roleId);
+
+					const parsed = parseWholeNumber(interaction.fields.getTextInputValue("level"), "Level", {
+						min: 1,
+						max: LEVEL_LIMITS.maxRewardLevel,
+					});
+					if (!parsed.ok) throw new UserFacingError(parsed.reason);
+
+					const rewards = withReward(config.rewards, parsed.value, roleId);
+					if (rewards === config.rewards) {
+						throw new UserFacingError(`لقد فعلت ${LEVEL_LIMITS.maxRewards} مكافآت، أزيل واحدة أولاً.`);
+					}
+
+					await save({ ...config, rewards }, `<@&${roleId}> يتم الآن إعطاء على المستوى ${parsed.value}.`);
+					return;
+				}
+
+				case "unreward": {
+					const [, level] = context.args;
+					const target = Number.parseInt(level ?? "", 10);
+					if (Number.isNaN(target)) return;
+
+					await save({ ...config, rewards: config.rewards.filter((reward) => reward.level !== target) });
+					return;
+				}
+
+				case "stack":
+					await save(
+						{ ...config, stackRewards: !config.stackRewards },
+						config.stackRewards
+							? "الأعضاء سوف يحفظون فقط أعلى مكافأة من الآن فصاعدا."
+							: "الأعضاء سيحافظون على كل مكافأة يكسبونها.",
+					);
+					return;
+
+				case "ignore-channels": {
+					if (!interaction.isChannelSelectMenu()) return;
+
+					await save({ ...config, ignoredChannelIds: interaction.values.slice(0, LEVEL_LIMITS.maxIgnoredChannels) });
+					return;
+				}
+
+				case "ignore-roles": {
+					if (!interaction.isRoleSelectMenu()) return;
+
+					await save({ ...config, ignoredRoleIds: interaction.values.slice(0, LEVEL_LIMITS.maxIgnoredRoles) });
+					return;
+				}
+
+				default:
+					return;
+			}
+		},
+	}),
+);

@@ -1,0 +1,9 @@
+{
+	"$schema": "./testify.config.schema.json",
+	"repository": "https://github.com/Kkkermit/Testify",
+	"supportServer": null,
+	"developer": "Eclipse",
+	"operator": null,
+	"defaultPrefix": "e!",
+	"greetInviter": true
+}

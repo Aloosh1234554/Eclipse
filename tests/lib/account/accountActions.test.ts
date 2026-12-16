@@ -1,0 +1,123 @@
+import { Giveaway as LiveGiveaway, type GiveawayData } from "discord-giveaways";
+import { type TestifyClient } from "@core/client";
+import { logRing } from "@core/logRing";
+import { eraseUserData } from "@database/repositories/accountRepository";
+import { forgetInLogs } from "@database/repositories/logRepository";
+import { eraseAccount } from "@lib/account/accountActions.util";
+import { giveaways } from "@lib/giveaways/giveaways.util";
+import { activity } from "@lib/info/activity.util";
+
+// The real manager reads every giveaway from the database as it is made; this one starts empty and reads nothing.
+jest.mock("discord-giveaways", () => {
+	const actual = jest.requireActual<object>("discord-giveaways");
+	class GiveawaysManager {
+		giveaways: unknown[] = [];
+		constructor(readonly client: unknown) {}
+	}
+	return { ...actual, GiveawaysManager };
+});
+
+jest.mock("@database/repositories/accountRepository", () => ({
+	eraseUserData: jest.fn(() =>
+		Promise.resolve([
+			{ channelId: "400000000000000001", messageId: "500000000000000001" },
+			{ channelId: "400000000000000002", messageId: "500000000000000002" },
+		]),
+	),
+}));
+
+jest.mock("@database/repositories/logRepository", () => ({ forgetInLogs: jest.fn(() => Promise.resolve()) }));
+
+const PERSON = "100000000000000001";
+
+function clientWith(fetchChannel: (id: string) => Promise<unknown>): TestifyClient {
+	return {
+		channels: { fetch: jest.fn(fetchChannel) },
+		logger: { debug: jest.fn(), info: jest.fn() },
+	} as unknown as TestifyClient;
+}
+
+describe("eraseAccount", () => {
+	/** An idea's post quotes somebody's words, so it goes with the record that held them. */
+	it("takes down the idea posts, and one Discord refuses does not stop the rest", async () => {
+		const deleted: string[] = [];
+		const client = clientWith((id) =>
+			id === "400000000000000001"
+				? Promise.reject(new Error("Missing Access"))
+				: Promise.resolve({
+						isTextBased: () => true,
+						messages: { delete: (messageId: string) => Promise.resolve(void deleted.push(messageId)) },
+					}),
+		);
+
+		await eraseAccount(client, PERSON);
+
+		expect(jest.mocked(eraseUserData)).toHaveBeenCalledWith(PERSON);
+		expect(deleted).toEqual(["500000000000000002"]);
+	});
+
+	/** The collector holds their interactions under hashes of their id, which only the bot can work out. */
+	it("asks the Shardlens collector to forget them too, when there is one", async () => {
+		const forgetUser = jest.fn(() => Promise.resolve({ erased: 3 }));
+		const client = {
+			...clientWith(() => Promise.resolve(null)),
+			shardlens: { forgetUser },
+		} as unknown as TestifyClient;
+
+		await eraseAccount(client, PERSON);
+
+		expect(forgetUser).toHaveBeenCalledWith(PERSON);
+	});
+
+	/** Counts held in memory would write a fresh row about them on the next flush. */
+	it("forgets the messages counted for them but not yet written", async () => {
+		const client = clientWith(() => Promise.resolve(null));
+		activity.count({ guildId: "900000000000000001", channelId: "400000000000000001", userId: PERSON });
+		activity.count({ guildId: "900000000000000001", channelId: "400000000000000001", userId: "100000000000000002" });
+
+		await eraseAccount(client, PERSON);
+
+		expect(activity.drain().members.map((member) => member.userId)).toEqual(["100000000000000002"]);
+	});
+
+	/** The owner console keeps six runs of logs, and a line naming them is about them like any other record. */
+	it("forgets the log lines that mention them, in memory and in every stored run", async () => {
+		logRing.clear();
+		logRing.push({ at: 0, level: "error", message: "[COMMAND_ERROR] A command failed.", context: { user: PERSON } });
+		logRing.push({ at: 1, level: "info", message: "[READY] Online", context: {} });
+
+		await eraseAccount(
+			clientWith(() => Promise.resolve(null)),
+			PERSON,
+		);
+
+		expect(jest.mocked(forgetInLogs)).toHaveBeenCalledWith(PERSON);
+		expect(logRing.recent().lines.map((line) => line.message)).toEqual(["[READY] Online"]);
+	});
+
+	/** The giveaways manager writes each giveaway back whole from memory, which put an erased host and winner back. */
+	it("takes them out of the giveaways held in memory, so the next write cannot bring them back", async () => {
+		const client = clientWith(() => Promise.resolve(null));
+		const manager = giveaways(client);
+		const stored: GiveawayData = {
+			messageId: "500000000000000009",
+			channelId: "400000000000000009",
+			guildId: "900000000000000001",
+			startAt: 0,
+			endAt: 1,
+			ended: true,
+			winnerCount: 2,
+			prize: "Nitro",
+			messages: {} as GiveawayData["messages"],
+			hostedBy: `<@${PERSON}>`,
+			winnerIds: [PERSON, "100000000000000002"],
+		};
+		const live = new LiveGiveaway(manager, stored);
+		manager.giveaways.push(live);
+
+		await eraseAccount(client, PERSON);
+
+		expect(JSON.stringify(live.data)).not.toContain(PERSON);
+		expect(live.data.winnerIds).toEqual(["0", "100000000000000002"]);
+	});
+});

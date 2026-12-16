@@ -1,0 +1,76 @@
+import { PermissionFlagsBits } from "discord.js";
+import { defineButton } from "@core/button";
+import { UserFacingError } from "@core/errors";
+import { getVoiceCounter, setVoiceCounter } from "@database/repositories/voiceCounterRepository";
+import {
+	syncVoiceCounters,
+	VOICESTATS_PANEL_ID,
+	voiceStatsPanel,
+	type VoiceStatsPanelState,
+	recordsSettings,
+} from "@lib/settings";
+
+export async function voiceStatsState(guildId: string): Promise<VoiceStatsPanelState> {
+	const settings = await getVoiceCounter(guildId);
+
+	return { memberChannelId: settings?.memberChannelId ?? null, botChannelId: settings?.botChannelId ?? null };
+}
+
+export default recordsSettings(
+	["settings.voice-stats"],
+	defineButton({
+		id: VOICESTATS_PANEL_ID,
+		ownerOnly: true,
+
+		async run(interaction, context) {
+			if (interaction.guild === null) return;
+			if (!interaction.isMessageComponent()) return;
+
+			if (interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild) !== true) {
+				throw new UserFacingError("تحتاج إلى إدارة السيرفر الإذن لتغيير العدادات الصوتية.");
+			}
+
+			const guild = interaction.guild;
+			const ownerId = interaction.user.id;
+			const state = await voiceStatsState(guild.id);
+
+			const save = async (next: VoiceStatsPanelState, note?: string): Promise<void> => {
+				await setVoiceCounter(guild.id, { memberChannelId: next.memberChannelId, botChannelId: next.botChannelId });
+				await interaction.update(voiceStatsPanel({ ...next, ...(note !== undefined ? { note } : {}) }, ownerId));
+
+				await syncVoiceCounters(context.client, guild);
+			};
+
+			switch (context.action) {
+				case "members": {
+					if (!interaction.isChannelSelectMenu()) return;
+					await save({ ...state, memberChannelId: interaction.values[0] ?? null });
+					return;
+				}
+
+				case "bots": {
+					if (!interaction.isChannelSelectMenu()) return;
+					await save({ ...state, botChannelId: interaction.values[0] ?? null });
+					return;
+				}
+
+				case "refresh": {
+					await interaction.update(voiceStatsPanel({ ...state, note: "الحسابات محدثة." }, ownerId));
+					await syncVoiceCounters(context.client, guild);
+					return;
+				}
+
+				case "off": {
+					await save(
+						{ memberChannelId: null, botChannelId: null },
+						"تم إزالة العدادات، أسماء القنوات تبقى كما هي.",
+					);
+					return;
+				}
+
+				default:
+					return;
+			}
+		},
+	}),
+);

@@ -1,0 +1,106 @@
+import { type MessageCreateOptions } from "discord.js";
+import { customId } from "@core/button";
+import { channelSelect, linkButton, row } from "@lib/discord/components.util";
+import { type ContainerMessage } from "@lib/discord/discord.types";
+import { embed } from "@lib/discord/embeds.util";
+import { settingsScreen, statusDot, switchAction } from "@lib/settings/settingsScreen.util";
+import { STARBOARD_SETTINGS_ID } from "@lib/starboard/starboard.constants";
+import { STARBOARD_EMOJI, type StarboardSettings } from "@testify/shared";
+
+/** What the repost needs from the starred message, read off it before anything is sent. */
+export interface StarredMessage {
+	guildId: string;
+	channelId: string;
+	channelName: string;
+	messageId: string;
+	authorName: string;
+	authorAvatar: string | null;
+	content: string;
+	imageUrl: string | null;
+}
+
+/** Voters who count: never a bot, and never the author unless the server allows it. */
+export function starsFrom(
+	voters: readonly { id: string; bot: boolean }[],
+	authorId: string,
+	selfStar: boolean,
+): number {
+	return voters.filter((voter) => !voter.bot && (selfStar || voter.id !== authorId)).length;
+}
+
+export function starLine(stars: number, channelId: string): string {
+	return `${STARBOARD_EMOJI} **${String(stars)}** · <#${channelId}>`;
+}
+
+function messageLink(message: Pick<StarredMessage, "guildId" | "channelId" | "messageId">): string {
+	return `https://discord.com/channels/${message.guildId}/${message.channelId}/${message.messageId}`;
+}
+
+/** Reposted text can mention anybody, so nothing the board sends may ping. */
+export function starboardPost(message: StarredMessage, stars: number): MessageCreateOptions {
+	return {
+		content: starLine(stars, message.channelId),
+		embeds: [
+			embed({
+				category: "community",
+				author: {
+					name: message.authorName,
+					...(message.authorAvatar === null ? {} : { iconURL: message.authorAvatar }),
+				},
+				...(message.content === "" ? {} : { description: message.content }),
+				...(message.imageUrl === null ? {} : { image: message.imageUrl }),
+				footer: `#${message.channelName}`,
+			}),
+		],
+		components: [row(linkButton("قفز إلى الرسالة", messageLink(message)))],
+		allowedMentions: { parse: [] },
+	};
+}
+
+export function starboardSettingsPanel(settings: StarboardSettings, ownerId: string, note?: string): ContainerMessage {
+	const status = settings.enabled
+		? `${statusDot(true)} - رسائل مع ${String(settings.threshold)} ${STARBOARD_EMOJI} يتم إعادة نشرها في <#${settings.channelId ?? ""}>.`
+		: settings.channelId === null
+			? `${statusDot(false)} -اختر قناة أسفل، ثم تشغيلها.`
+			: `${statusDot(false)} - لا شيء تم إعادة نشره بعد.`;
+
+	return settingsScreen({
+		id: STARBOARD_SETTINGS_ID,
+		ownerId,
+		category: "community",
+		title: `${STARBOARD_EMOJI} الرسائل المميزة`,
+		status,
+		...(note !== undefined ? { note } : {}),
+		rows: [
+			{
+				label: "نجمة مطلوبة",
+				value: `${String(settings.threshold)} ${STARBOARD_EMOJI}`,
+				action: { action: "threshold", label: "تغيير" },
+			},
+			{
+				label: "نجمة المؤلف",
+				value: settings.selfStar ? "Counts" : "لا يحتسب",
+				action: { action: "self", label: settings.selfStar ? "توقف عن العد" : "إعدّها" },
+			},
+			{ label: "الرسائل على اللوحة", value: String(settings.posts) },
+			...(settings.channelId !== null && !settings.canSend
+				? [{ label: "لا أستطيع أن أكتب هناك", value: "Let me send messages in that channel, or pick another." }]
+				: []),
+		],
+		pickers: [
+			{
+				label: "أعيد نشر",
+				hint: "قناة للتعريضات النجوم على اللوح نفسها لا تعتبر.",
+				control: row(
+					channelSelect({
+						id: customId(STARBOARD_SETTINGS_ID, "channel", ownerId),
+						placeholder: "القناة إلى الجهاز الأيمن",
+						...(settings.channelId === null ? {} : { defaultChannelIds: [settings.channelId] }),
+					}),
+				),
+			},
+		],
+		actions: [switchAction(settings.enabled, settings.channelId !== null)],
+		footer: `ردّ فعل مع ${STARBOARD_EMOJI} إزالة الأصلية تُزيل إعادة نشرها أيضاً، و إعادة نشرة يُزيلها المدير يبقى خارج اللوحة.`,
+	});
+}

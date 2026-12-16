@@ -1,0 +1,25 @@
+import { Events, type Message } from "discord.js";
+import { defineEvent } from "@core/event";
+import { runMessageHandlers } from "@core/message";
+
+let warnedAboutContent = false;
+
+/** The only `messageCreate` listener. */
+export default defineEvent({
+	name: Events.MessageCreate,
+	async run(client, message: Message) {
+		if (message.system || message.webhookId !== null) return;
+
+		// Without the Message Content intent every message arrives blank.
+		if (!warnedAboutContent && message.content === "" && message.attachments.size === 0 && !message.author.bot) {
+			warnedAboutContent = true;
+			client.logger.warn(
+				"[INTENTS] Messages are arriving with no text. Turn on the Message Content intent: " +
+					"موقع \"ديسكورد ديفلورتر\" → تطبيقك \"بوت\" → نواي بوابة امتيازية. " +
+					"القواعد المسبقة لا يمكن أن تعمل حتى تفعل ذلك.",
+			);
+		}
+
+		await runMessageHandlers(message, client);
+	},
+});

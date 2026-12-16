@@ -1,0 +1,112 @@
+import { ChannelType, GuildExplicitContentFilter, GuildNSFWLevel, GuildVerificationLevel } from "discord.js";
+import { defineCommand, inGuild } from "@core/command";
+import { embed, reply } from "@lib/discord";
+import { discordTime, formatNumber, titleCase, truncate } from "@lib/format";
+
+const TEXT_TYPES = [ChannelType.GuildText, ChannelType.GuildAnnouncement, ChannelType.GuildForum];
+const VOICE_TYPES = [ChannelType.GuildVoice, ChannelType.GuildStageVoice];
+const THREAD_TYPES = [ChannelType.PublicThread, ChannelType.PrivateThread, ChannelType.AnnouncementThread];
+
+export default defineCommand({
+	name: "server-info",
+	description: "Displays information about this server.",
+	category: "info",
+	private: true,
+	aliases: ["server", "guildinfo"],
+	guildOnly: true,
+
+	async run(interaction) {
+		const guild = inGuild(interaction);
+
+		await interaction.deferReply();
+		await guild.members.fetch().catch(() => null);
+
+		const bots = guild.members.cache.filter((member) => member.user.bot).size;
+		const humans = guild.memberCount - bots;
+
+		const count = (types: ChannelType[]): number =>
+			guild.channels.cache.filter((channel) => types.includes(channel.type)).size;
+
+		const roles = guild.roles.cache.filter((role) => role.name !== "@everyone").sort((a, b) => b.position - a.position);
+
+		const builder = embed({
+			category: "info",
+			title: guild.name,
+			description: guild.description ?? "No description set.",
+			fields: [
+				{
+					name: "عام",
+					value: [
+						`📜 **Created** ${discordTime(guild.createdAt, "R")}`,
+						`💳 **ID** ${guild.id}`,
+						`👑 **Owner** <@${guild.ownerId}>`,
+						`🌍 **Language** ${localeName(guild.preferredLocale)}`,
+						`💻 **عنوان البيانات الفارغة** ${guild.vanityURLCode ?? "None"}`,
+					].join("\n"),
+				},
+				{
+					name: "الحماية",
+					value: [
+						`👀 **الصفح الصريح** ${titleCase(GuildExplicitContentFilter[guild.explicitContentFilter])}`,
+						`🔞 **مستوى NSFW** ${titleCase(GuildNSFWLevel[guild.nsfwLevel])}`,
+						`🔒 **Verification** ${titleCase(GuildVerificationLevel[guild.verificationLevel])}`,
+					].join("\n"),
+					inline: true,
+				},
+				{
+					name: `Members (${formatNumber(guild.memberCount)})`,
+					value: [`👥 **People** ${formatNumber(humans)}`, `🤖 **Bots** ${formatNumber(bots)}`].join("\n"),
+					inline: true,
+				},
+				{
+					name: "التعزيزات",
+					value: [`📈 **Tier** ${guild.premiumTier}`, `💎 **Boosts** ${guild.premiumSubscriptionCount ?? 0}`].join(
+						"\n",
+					),
+					inline: true,
+				},
+				{
+					name: `Channels (${guild.channels.cache.size})`,
+					value: [
+						`💬 **Text** ${count(TEXT_TYPES)}`,
+						`🔊 **Voice** ${count(VOICE_TYPES)}`,
+						`🧵 **Threads** ${count(THREAD_TYPES)}`,
+						`📑 **Categories** ${count([ChannelType.GuildCategory])}`,
+					].join("\n"),
+					inline: true,
+				},
+				{
+					name: `Emojis & stickers (${guild.emojis.cache.size + guild.stickers.cache.size})`,
+					value: [
+						`📺 **Animated** ${guild.emojis.cache.filter((emoji) => emoji.animated).size}`,
+						`🗿 **Static** ${guild.emojis.cache.filter((emoji) => !emoji.animated).size}`,
+						`🏷 **Stickers** ${guild.stickers.cache.size}`,
+					].join("\n"),
+					inline: true,
+				},
+				{
+					name: "المزايا",
+					value: truncate(guild.features.map((feature) => `- ${titleCase(feature)}`).join("\n") || "None", 1_000),
+					inline: true,
+				},
+				{
+					name: `Roles (${roles.size})`,
+					value: truncate(roles.map((role) => role.toString()).join(" ") || "None", 1_000),
+				},
+			],
+			footer: `${guild.name} • ${guild.id}`,
+			...(guild.iconURL() !== null ? { thumbnail: guild.iconURL({ size: 1024 })! } : {}),
+			...(guild.bannerURL() !== null ? { image: guild.bannerURL({ size: 1024 })! } : {}),
+		});
+
+		await reply(interaction, { embeds: [builder] });
+	},
+});
+
+function localeName(locale: string): string {
+	try {
+		return new Intl.DisplayNames(["en"], { type: "language" }).of(locale) ?? locale;
+	} catch {
+		return locale;
+	}
+}
