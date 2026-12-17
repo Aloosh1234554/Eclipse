@@ -10,6 +10,7 @@ import { createQueryClient } from "@/lib/queryClient";
 import { router } from "@/routes";
 import "@/i18n";
 import "@/index.css";
+import "@/glass.css";
 
 applyStoredPreferences();
 void greetTheConsole();

@@ -24,7 +24,7 @@ export function SiteShell({ column = false }: { column?: boolean }): React.JSX.E
 	const name = look.name;
 
 	return (
-		<div className="flex min-h-dvh flex-col">
+		<div className="eclipse-glass eclipse-site flex min-h-dvh flex-col">
 			<header className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4 sm:px-6">
 				<Link
 					to="/"

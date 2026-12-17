@@ -60,7 +60,7 @@ export function AppShell(): React.JSX.Element {
 
 	return (
 		<UndoProvider>
-			<div className="flex min-h-dvh flex-col md:flex-row">
+			<div className="eclipse-glass eclipse-dashboard flex min-h-dvh flex-col md:flex-row">
 				<RouteAnnouncer />
 
 				<a
