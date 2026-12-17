@@ -1,0 +1,79 @@
+.example-trigger {
+	cursor: pointer;
+	transition:
+		color 0.16s,
+		background-color 0.16s;
+}
+.example-trigger:hover {
+	color: var(--color-foreground);
+}
+.example-cover::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+}
+.example-cover:focus-visible::after {
+	outline: 2px solid var(--color-ring);
+	outline-offset: 3px;
+}
+.eclipse-site .guide-card {
+	position: relative;
+	transition:
+		background-color 0.2s,
+		border-color 0.2s;
+}
+.eclipse-site .guide-card:has(.example-trigger:hover, .example-trigger:focus-visible) {
+	border-color: var(--color-accent);
+	background-color: color-mix(in srgb, var(--color-card) 78%, transparent);
+}
+html:has(.command-example[open]) {
+	overflow: hidden;
+}
+.command-example {
+	margin: auto;
+	inset: 0;
+	padding: 0;
+	width: min(34rem, calc(100vw - 1.5rem));
+	max-width: none;
+	max-height: none;
+	border: 1px solid light-dark(#ffffffa3, #ded2ff38);
+	border-radius: 1.45rem;
+	box-shadow: 0 24px 85px #05031d66;
+	background-image: radial-gradient(ellipse 85% 38% at 97% 0%, light-dark(#eae3ff, #3d296375), transparent);
+}
+.command-example::backdrop {
+	background: #07051caa;
+	backdrop-filter: blur(8px);
+}
+.example-pane {
+	display: flex;
+	flex-direction: column;
+	max-height: min(90dvh, 56rem);
+	overflow: hidden;
+}
+.example-scroll {
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+}
+.example-scroll > * {
+	flex-shrink: 0;
+}
+@media (max-width: 639px) {
+	.command-example {
+		width: calc(100vw - 1rem);
+	}
+	.example-pane {
+		max-height: 94dvh;
+	}
+	.example-scroll {
+		padding-inline: 1rem;
+		padding-bottom: max(1.1rem, env(safe-area-inset-bottom));
+	}
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+	.command-example::backdrop {
+		backdrop-filter: none;
+		background: var(--color-background);
+	}
+}

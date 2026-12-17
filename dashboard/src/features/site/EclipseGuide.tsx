@@ -1,23 +1,14 @@
-import ar from "@repo/assets/locales/commands/ar.json";
-import de from "@repo/assets/locales/commands/de.json";
-import en from "@repo/assets/locales/commands/en.json";
-import es from "@repo/assets/locales/commands/es.json";
-import fr from "@repo/assets/locales/commands/fr.json";
-import it from "@repo/assets/locales/commands/it.json";
-import ja from "@repo/assets/locales/commands/ja.json";
-import nl from "@repo/assets/locales/commands/nl.json";
-import ru from "@repo/assets/locales/commands/ru.json";
 import { commandIsOff, DEFAULT_PREFIX, ECLIPSE_ALIASES } from "@testify/shared";
-import { Search } from "lucide-react";
+import { Search, ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Card } from "@/components/primitives";
+import { featureLook } from "@/config/features";
+import { CommandExample } from "@/features/commands/components/CommandExample";
+import { categoryOf, exampleLanguage, guideKeys } from "@/features/commands/example";
 import { useFeaturesOff } from "@/features/site/useFeaturesOff";
 import { useSite } from "@/features/site/useSite";
 import { usePageTitle } from "@/hooks/usePageTitle";
-
-const dictionaries: Record<string, Readonly<Record<string, string>>> = { ar, de, en, es, fr, it, ja, nl, ru };
-const entries = Object.entries(ar).filter(([key]) => !key.startsWith("menu:") && !key.includes(" --"));
 
 /** The public guide uses the same end-user command descriptions as Discord. */
 export function EclipseGuide(): React.JSX.Element {
@@ -27,9 +18,11 @@ export function EclipseGuide(): React.JSX.Element {
 	const prefix = useSite().data?.defaultPrefix ?? DEFAULT_PREFIX;
 	usePageTitle(t("commands.title"));
 
-	const descriptions: Readonly<Record<string, string>> = dictionaries[i18n.resolvedLanguage ?? "ar"] ?? ar;
+	const { descriptions } = exampleLanguage(i18n.resolvedLanguage);
+	const original = exampleLanguage("ar").descriptions;
 	const needle = query.trim().toLowerCase().replace(/^\//, "");
-	const commands = entries.flatMap(([key, arabic]) => {
+	const commands = guideKeys.flatMap((key) => {
+		const arabic = original[key] ?? key;
 		const [command = "", subcommand] = key.split(" ");
 		if (commandIsOff(off, command, subcommand)) return [];
 		const aliases = (ECLIPSE_ALIASES[key] ?? []).map((alias) => prefix + alias);
@@ -75,27 +68,45 @@ export function EclipseGuide(): React.JSX.Element {
 				<p className="text-muted-foreground">{t("commands.noMatchTitle")}</p>
 			) : (
 				<ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-					{commands.map(({ key, description, aliases }) => (
-						<li key={key}>
-							<Card className="flex h-full flex-col items-start gap-2">
-								<code dir="ltr" className="text-accent font-bold">
-									/{key}
-								</code>
-								<p className="text-foreground text-sm" dir="auto">
-									{description}
-								</p>
-								{aliases.length > 0 && (
-									<div className="mt-auto flex flex-wrap gap-2 pt-2">
-										{aliases.map((alias) => (
-											<code className="bg-muted rounded-chip px-2 py-1 text-xs" dir="ltr" key={alias}>
-												{alias}
-											</code>
-										))}
+					{commands.map(({ key, description, aliases }) => {
+						const { icon: Icon, tint } = featureLook(categoryOf(key));
+						return (
+							<li key={key}>
+								<Card className="guide-card flex h-full flex-col gap-3 !p-5">
+									<div className="flex items-center gap-3">
+										<span
+											className={`bg-accent-wash flex size-9 shrink-0 items-center justify-center rounded-xl ${tint}`}
+										>
+											<Icon size={18} aria-hidden="true" />
+										</span>
+										<code dir="ltr" className="text-accent min-w-0 font-bold break-words">
+											/{key}
+										</code>
 									</div>
-								)}
-							</Card>
-						</li>
-					))}
+									<p className="text-foreground text-sm" dir="auto">
+										{description}
+									</p>
+									{aliases.length > 0 && (
+										<div className="flex flex-wrap gap-2">
+											{aliases.map((alias) => (
+												<code className="bg-muted rounded-chip px-2 py-1 text-xs" dir="ltr" key={alias}>
+													{alias}
+												</code>
+											))}
+										</div>
+									)}
+									<div className="border-border mt-auto flex items-center justify-between border-t pt-1.5">
+										<CommandExample name={key} prefix={prefix} coverCard />
+										<ArrowUpRight
+											size={16}
+											aria-hidden="true"
+											className="text-muted-foreground pointer-events-none rtl:-scale-x-100"
+										/>
+									</div>
+								</Card>
+							</li>
+						);
+					})}
 				</ul>
 			)}
 		</section>

@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import { Badge, Card, DividedList, Tooltip } from "@/components/primitives";
 import { featureLook } from "@/config/features";
 import { type CommandPlace } from "@/features/commands/commands.utils";
+import { CommandExample } from "@/features/commands/components/CommandExample";
 import { CommandSwitch } from "@/features/commands/components/CommandSwitch";
 import { permissionLabel } from "@/features/commands/permissions.labels";
 import { cn } from "@/lib/cn";
@@ -36,7 +37,9 @@ export function CommandCard({
 
 				<div className="min-w-0 flex-1">
 					<div className="flex flex-wrap items-center gap-2">
-						<code className="font-mono text-sm font-medium">/{command.name}</code>
+						<code dir="ltr" className="font-mono text-sm font-medium">
+							/{command.name}
+						</code>
 						{command.aliases.map((alias) => (
 							<Tooltip key={alias} label={t("commands.alsoAnswers", { alias: `${prefix}${alias}` })}>
 								<code
@@ -79,23 +82,26 @@ export function CommandCard({
 				)}
 			</div>
 
-			{command.permissions.length > 0 && (
-				<p className="text-muted-foreground flex items-center gap-2 text-xs">
-					<Shield size={12} aria-hidden="true" className="shrink-0" />
-					{t("commands.needs", {
-						permissions: command.permissions.map((flag) => permissionLabel(flag, t)).join(t("common.listSeparator")),
-					})}
-				</p>
-			)}
-
+			<div className="flex flex-wrap items-center gap-3">
+				<CommandExample name={command.name} prefix={prefix} live={command} />
+				{command.permissions.length > 0 && (
+					<p className="text-muted-foreground flex items-center gap-2 text-xs">
+						<Shield size={12} aria-hidden="true" className="shrink-0" />
+						{t("commands.needs", {
+							permissions: command.permissions.map((flag) => permissionLabel(flag, t)).join(t("common.listSeparator")),
+						})}
+					</p>
+				)}
+			</div>
 			{command.subcommands.length > 0 && (
 				<DividedList>
 					{command.subcommands.map((subcommand) => (
 						<li key={subcommand.name} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 px-3 py-2">
-							<code className="font-mono text-xs">
+							<code dir="ltr" className="font-mono text-xs">
 								/{command.name} {subcommand.name}
 							</code>
-							<span className="text-muted-foreground min-w-0 flex-1 text-xs">{subcommand.description}</span>
+							<span className="text-muted-foreground min-w-0 basis-40 grow text-xs">{subcommand.description}</span>
+							<CommandExample name={command.name + " " + subcommand.name} prefix={prefix} live={command} />
 						</li>
 					))}
 				</DividedList>

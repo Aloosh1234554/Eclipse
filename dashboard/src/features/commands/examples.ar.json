@@ -1,0 +1,1853 @@
+{
+	"add": {
+		"category": "moderation",
+		"result": "إضافة عنصر إلى السيرفر",
+		"tip": "اختر إيموجي أو ملصقاً، ثم جهّز الملف والاسم الذي سيظهر للأعضاء.",
+		"permissions": ["ManageEmojisAndStickers", "ManageGuildExpressions"]
+	},
+	"add emoji": {
+		"category": "moderation",
+		"result": "أُضيف الإيموجي eclipse",
+		"tip": "اختر إيموجي مخصصاً من سيرفر آخر أو أدخل رابط صورته وحدد اسماً قصيراً بلا مسافات.",
+		"permissions": ["ManageEmojisAndStickers", "ManageGuildExpressions"],
+		"required": ["emoji", "name"],
+		"options": {
+			"emoji": ":orbit:",
+			"name": "eclipse"
+		}
+	},
+	"add sticker": {
+		"category": "moderation",
+		"result": "ملصق جديد باسم Orbit",
+		"tip": "ارفع ملف الملصق وحدد اسمه. يمكنك إضافة إيموجي مرتبط به ليسهل العثور عليه.",
+		"permissions": ["ManageEmojisAndStickers", "ManageGuildExpressions"],
+		"required": ["sticker", "name"],
+		"options": {
+			"sticker": "orbit.png",
+			"name": "Orbit",
+			"tags": ""
+		}
+	},
+	"afk": {
+		"category": "community",
+		"result": "أبو علي غائب الآن · أرجع بعد شوي",
+		"tip": "اكتب ملاحظة تظهر لمن يذكرك. عند إرسال رسالتك التالية تنتهي حالة الغياب.",
+		"options": {
+			"note": "أرجع بعد شوي"
+		}
+	},
+	"announce": {
+		"category": "moderation",
+		"result": "بطولة الجمعة · نلتقي الساعة ٨",
+		"tip": "اختر قناة النشر وأضف العنوان والنص. راجع خيار تنبيه الجميع قبل الإرسال.",
+		"permissions": ["ManageGuild"],
+		"required": ["channel"],
+		"options": {
+			"channel": "#announcements",
+			"title": "بطولة الجمعة",
+			"description": "نلتقي الساعة ٨",
+			"color": "",
+			"ping-everyone": ""
+		}
+	},
+	"anti-link": {
+		"category": "settings",
+		"result": "حظر الروابط · إعدادات السيرفر",
+		"tip": "افتح الإعدادات وحدد الروابط المسموحة والاستثناءات قبل تفعيل الفلتر.",
+		"permissions": ["ManageGuild"]
+	},
+	"appeals": {
+		"category": "moderation",
+		"result": "طلبات مراجعة الحظر",
+		"tip": "اختر قناة خاصة بالإدارة لمتابعة الاعتراضات والرد عليها.",
+		"permissions": ["ManageGuild"]
+	},
+	"ask": {
+		"category": "info",
+		"result": "مساعدة · إعداد الترحيب",
+		"tip": "اختر سؤالاً مقترحاً أو اكتب سؤالك حول إحدى مزايا البوت.",
+		"required": ["question"],
+		"options": {
+			"question": "كيف أضبط الترحيب؟"
+		}
+	},
+	"audit-logging": {
+		"category": "settings",
+		"result": "سجل الأحداث · قناة الإدارة",
+		"tip": "حدد القناة ثم اختر الأحداث التي تريد متابعتها مثل تعديل الرتب.",
+		"permissions": ["ManageGuild"]
+	},
+	"auto-responder": {
+		"category": "settings",
+		"result": "هلا ← أهلاً بك في Eclipse",
+		"tip": "حدد العبارة التي تشغّل الرد، ثم اكتب الرسالة وجرّبها في القناة.",
+		"permissions": ["ManageGuild"]
+	},
+	"auto-role": {
+		"category": "settings",
+		"result": "رتبة الأعضاء الجدد · Member",
+		"tip": "اختر رتبة يستطيع البوت منحها. لا تستخدم رتبة إدارية للمنضمين تلقائياً.",
+		"permissions": ["ManageRoles"]
+	},
+	"automod": {
+		"category": "settings",
+		"result": "قواعد الإشراف التلقائي",
+		"tip": "اختر نوع المخالفة أو استعرض القواعد الموجودة قبل إضافة قاعدة أخرى.",
+		"permissions": ["ManageGuild"]
+	},
+	"automod flagged-words": {
+		"category": "settings",
+		"result": "فلتر الكلمات المسيئة",
+		"tip": "اختر مجموعات الكلمات التي تريد منعها في رسائل السيرفر.",
+		"permissions": ["ManageGuild"]
+	},
+	"automod spam": {
+		"category": "settings",
+		"result": "فلتر الرسائل المزعجة",
+		"tip": "اختر قاعدة الرسائل المزعجة وراجع الاستثناءات قبل اعتمادها.",
+		"permissions": ["ManageGuild"]
+	},
+	"automod mention-spam": {
+		"category": "settings",
+		"result": "الحد الأقصى ٥ إشارات في الرسالة",
+		"tip": "حدد عدد الإشارات المسموح بها داخل الرسالة الواحدة.",
+		"permissions": ["ManageGuild"],
+		"required": ["limit"],
+		"options": {
+			"limit": "5"
+		}
+	},
+	"automod keyword": {
+		"category": "settings",
+		"result": "كلمة محظورة · إعلان مزعج",
+		"tip": "أدخل الكلمة أو العبارة التي تريد منعها في الرسائل.",
+		"permissions": ["ManageGuild"],
+		"required": ["word"],
+		"options": {
+			"word": "إعلان مزعج"
+		}
+	},
+	"automod list": {
+		"category": "settings",
+		"result": "قواعد السيرفر · ٣ قواعد",
+		"tip": "اعرض أسماء القواعد ومعرّفاتها قبل تعديل إعدادات الإشراف.",
+		"permissions": ["ManageGuild"]
+	},
+	"automod delete": {
+		"category": "settings",
+		"result": "حذف قاعدة الإشارات الجماعية",
+		"tip": "انسخ معرّف القاعدة من قائمة القواعد وتأكد من اسمها قبل الحذف.",
+		"permissions": ["ManageGuild"],
+		"required": ["rule-id"],
+		"options": {
+			"rule-id": "123456789012345678"
+		}
+	},
+	"avatar": {
+		"category": "info",
+		"result": "صورة حساب نور",
+		"tip": "اختر عضواً لعرض صورته بالحجم الكبير، أو اترك الحقل فارغاً لعرض صورتك.",
+		"options": {
+			"user": "@Noor"
+		}
+	},
+	"balance": {
+		"category": "economy",
+		"result": "المحفظة ١٢٥٠ · البنك ٤٥٠٠",
+		"tip": "اترك خانة العضو فارغة لعرض رصيدك أو اختر عضواً لمعرفة رصيده.",
+		"options": {
+			"user": ""
+		}
+	},
+	"ban": {
+		"category": "moderation",
+		"result": "حظر نور · مخالفة القواعد",
+		"tip": "اختر العضو واكتب السبب. راجع مدة حذف الرسائل لأن الحذف لا يمكن التراجع عنه.",
+		"permissions": ["BanMembers"],
+		"required": ["user"],
+		"options": {
+			"user": "@Noor",
+			"reason": "مخالفة القواعد",
+			"delete-days": ""
+		}
+	},
+	"beg": {
+		"category": "economy",
+		"result": "حصلت على ١٥ عملة",
+		"tip": "جرّب طلب بعض عملات اللعبة. قد تختلف النتيجة من محاولة لأخرى."
+	},
+	"birthday": {
+		"category": "community",
+		"result": "تقويم أعياد الميلاد",
+		"tip": "اختر تسجيل تاريخك أو حذفه أو عرض التواريخ التي شاركها الأعضاء."
+	},
+	"birthday set": {
+		"category": "community",
+		"result": "عيد ميلادك · ١٥ مارس",
+		"tip": "أدخل رقم اليوم ثم اختر الشهر. لا تحتاج إلى كتابة سنة الميلاد.",
+		"required": ["day", "month"],
+		"options": {
+			"day": "15",
+			"month": "3"
+		}
+	},
+	"birthday remove": {
+		"category": "community",
+		"result": "أُزيل تاريخ ميلادك",
+		"tip": "استخدمه لإلغاء تاريخك المسجل في هذا السيرفر."
+	},
+	"birthday list": {
+		"category": "community",
+		"result": "أعياد الميلاد القادمة · ١٥ مارس",
+		"tip": "افتح القائمة لمراجعة التواريخ المسجلة في السيرفر."
+	},
+	"birthday settings": {
+		"category": "community",
+		"result": "تهنئة الميلاد · قناة المناسبات",
+		"tip": "حدد أين يرسل البوت التهنئة واضبط رسالة المناسبة.",
+		"permissions": ["ManageGuild"]
+	},
+	"bot": {
+		"category": "info",
+		"result": "معلومات Eclipse",
+		"tip": "اختر المعلومات العامة أو مدة التشغيل أو تفاصيل الأداء."
+	},
+	"bot info": {
+		"category": "info",
+		"result": "Eclipse · معلومات البوت",
+		"tip": "افتح ملخص البوت لمعرفة معلوماته الأساسية."
+	},
+	"bot uptime": {
+		"category": "info",
+		"result": "منذ آخر تشغيل · ٣ ساعات و١٢ دقيقة",
+		"tip": "يعرض الوقت المنقضي منذ آخر إعادة تشغيل للبوت."
+	},
+	"bot specs": {
+		"category": "info",
+		"result": "حالة التشغيل · الذاكرة والمعالج",
+		"tip": "اعرض تفاصيل بيئة التشغيل وموارد الجهاز الذي يستضيف البوت."
+	},
+	"bot-notifications": {
+		"category": "info",
+		"result": "إشعار · صيانة الموسيقى الليلة",
+		"tip": "اقرأ آخر الإعلانات التي ينشرها فريق البوت عن المزايا والخدمة."
+	},
+	"bot-stats-channel": {
+		"category": "info",
+		"result": "رسالة إحصائيات تلقائية",
+		"tip": "اختر قناة لعرض الإحصائيات المتجددة أو أوقف نشرها.",
+		"permissions": ["ManageGuild"]
+	},
+	"bot-stats-channel set": {
+		"category": "info",
+		"result": "الإحصائيات في قناة الإعلانات",
+		"tip": "حدد قناة يستطيع البوت إرسال الرسائل فيها وتحديث رسالته.",
+		"permissions": ["ManageGuild"],
+		"required": ["channel"],
+		"options": {
+			"channel": "#general"
+		}
+	},
+	"bot-stats-channel remove": {
+		"category": "info",
+		"result": "توقف تحديث الإحصائيات",
+		"tip": "أوقف رسالة الإحصائيات التلقائية في هذا السيرفر.",
+		"permissions": ["ManageGuild"]
+	},
+	"bug-report": {
+		"category": "developer",
+		"result": "بلاغ جديد · تعذّر التشغيل",
+		"tip": "اكتب عنواناً قصيراً وخطوات تكرار المشكلة من دون كلمات مرور أو رموز دخول.",
+		"required": ["summary", "details"],
+		"options": {
+			"summary": "تعذّر التشغيل",
+			"details": "دخلت القناة الصوتية واخترت مقطعاً"
+		}
+	},
+	"calculate": {
+		"category": "community",
+		"result": "ناتج العملية · ٤٢",
+		"tip": "اكتب العملية الحسابية داخل حقل التعبير. استخدم الأقواس لتحديد الأولوية.",
+		"required": ["expression"],
+		"options": {
+			"expression": "6 * 7"
+		}
+	},
+	"case": {
+		"category": "moderation",
+		"result": "سجل إجراءات الإشراف",
+		"tip": "اختر رقم حالة محددة أو استعرض الحالات حسب العضو."
+	},
+	"case view": {
+		"category": "moderation",
+		"result": "الحالة ١٢ · تحذير",
+		"tip": "أدخل رقم الحالة من سجل الإشراف لمراجعة تفاصيل الإجراء وسببه.",
+		"permissions": ["ModerateMembers"],
+		"required": ["number"],
+		"options": {
+			"number": "12"
+		}
+	},
+	"case list": {
+		"category": "moderation",
+		"result": "حالات نور · حالتان",
+		"tip": "حدد عضواً لتصفية القائمة أو اترك الحقل فارغاً لمراجعة الحالات.",
+		"permissions": ["ModerateMembers"],
+		"options": {
+			"user": "@Noor"
+		}
+	},
+	"case log": {
+		"category": "moderation",
+		"result": "سجل الحالات · قناة الإدارة",
+		"tip": "اختر قناة خاصة بالمشرفين لتوثيق إجراءات الإشراف.",
+		"permissions": ["ManageGuild"],
+		"options": {
+			"channel": "#staff"
+		}
+	},
+	"casino": {
+		"category": "casino",
+		"result": "صالة ألعاب السيرفر",
+		"tip": "اختر لعبة أو راجع الحدود والإحصائيات أولاً. المبالغ من رصيد اللعبة الافتراضي."
+	},
+	"casino roulette": {
+		"category": "casino",
+		"result": "طاولة الروليت · عامة",
+		"tip": "اختر نوع الطاولة ثم اتبع تعليمات اللعبة داخل ديسكورد.",
+		"options": {
+			"table": "public"
+		}
+	},
+	"casino blackjack": {
+		"category": "casino",
+		"result": "بلاك جاك · مجموع أوراقك ١٧",
+		"tip": "حدد مبلغاً من رصيد اللعبة ثم اختر سحب ورقة أو الاكتفاء بأوراقك.",
+		"required": ["amount"],
+		"options": {
+			"amount": "100"
+		}
+	},
+	"casino slots": {
+		"category": "casino",
+		"result": "النتيجة · نجمة، قمر، نجمة",
+		"tip": "أدخل عدد العملات الافتراضية للدورة. تحدد الرموز النتيجة.",
+		"required": ["amount"],
+		"options": {
+			"amount": "100"
+		}
+	},
+	"casino hilo": {
+		"category": "casino",
+		"result": "الورقة الحالية · ٧",
+		"tip": "بعد اختيار المبلغ خمّن إن كانت الورقة التالية أعلى أم أقل.",
+		"required": ["amount"],
+		"options": {
+			"amount": "100"
+		}
+	},
+	"casino coinflip": {
+		"category": "casino",
+		"result": "ظهرت الصورة",
+		"tip": "حدد المبلغ واختر وجه العملة قبل الرمية.",
+		"required": ["amount"],
+		"options": {
+			"amount": "100",
+			"call": "heads"
+		}
+	},
+	"casino dice": {
+		"category": "casino",
+		"result": "مجموع النرد · ٦",
+		"tip": "اختر إن كان المجموع أقل من سبعة أو يساويها أو يزيد عليها.",
+		"required": ["amount", "bet"],
+		"options": {
+			"amount": "100",
+			"bet": "under"
+		}
+	},
+	"casino info": {
+		"category": "casino",
+		"result": "الألعاب المتاحة · ٦",
+		"tip": "راجع قواعد الألعاب وحدود المبالغ التي حددتها إدارة السيرفر."
+	},
+	"casino stats": {
+		"category": "casino",
+		"result": "إحصائيات اللعب · ٨ جولات",
+		"tip": "اختر لعبة لتصفية نتائجك أو اتركها فارغة لعرض الملخص.",
+		"options": {
+			"game": ""
+		}
+	},
+	"casino settings": {
+		"category": "casino",
+		"result": "إعدادات الألعاب والحدود",
+		"tip": "حدد الألعاب المتاحة للأعضاء وحدود العملات الافتراضية.",
+		"permissions": ["ManageGuild"]
+	},
+	"clear": {
+		"category": "moderation",
+		"result": "حذف ١٠ رسائل",
+		"tip": "أدخل عدد الرسائل من ١ إلى ١٠٠. حدد العضو إذا أردت تصفية رسائله وحدها.",
+		"permissions": ["ManageMessages"],
+		"required": ["amount"],
+		"options": {
+			"amount": "10",
+			"user": ""
+		}
+	},
+	"cooldowns": {
+		"category": "economy",
+		"result": "المكافأة اليومية بعد ساعتين",
+		"tip": "راجع المدة المتبقية قبل أن تتمكن من استخدام الأوامر مرة أخرى."
+	},
+	"counting": {
+		"category": "settings",
+		"result": "الدور التالي · ٤٣",
+		"tip": "حدد قناة لعبة العد ليكمل كل عضو الرقم التالي بالتسلسل.",
+		"permissions": ["ManageGuild"]
+	},
+	"create": {
+		"category": "moderation",
+		"result": "إنشاء محتوى في القناة",
+		"tip": "اختر رسالة منسقة أو محادثة فرعية ثم أكمل الحقول المطلوبة.",
+		"permissions": ["ManageMessages"]
+	},
+	"create embed": {
+		"category": "moderation",
+		"result": "موعد الفعالية · الجمعة الساعة ٨",
+		"tip": "أدخل عنوان الرسالة ونصها. يمكنك إضافة لون وصورة وحقول إضافية.",
+		"permissions": ["ManageMessages"],
+		"required": ["title", "description"],
+		"options": {
+			"title": "موعد الفعالية",
+			"description": "الجمعة الساعة ٨",
+			"color": "",
+			"image": "",
+			"thumbnail": "",
+			"footer": "",
+			"field-1-name": "",
+			"field-1-value": "",
+			"field-2-name": "",
+			"field-2-value": "",
+			"field-3-name": "",
+			"field-3-value": ""
+		}
+	},
+	"create thread": {
+		"category": "moderation",
+		"result": "محادثة فرعية · اقتراحات الأسبوع",
+		"tip": "اختر اسماً للمحادثة وحدد إن كانت خاصة قبل إنشائها.",
+		"permissions": ["ManageMessages"],
+		"options": {
+			"name": "",
+			"private": ""
+		}
+	},
+	"daily": {
+		"category": "economy",
+		"result": "مكافأتك اليومية · ٢٥٠ عملة",
+		"tip": "استخدمه لاستلام مكافأة اليوم عند انتهاء فترة الانتظار."
+	},
+	"delete-my-data": {
+		"category": "info",
+		"result": "طلب حذف بياناتك من جميع السيرفرات",
+		"tip": "راجع نطاق الحذف جيداً. يشمل كل ما يحتفظ به البوت عنك ولا يمكن التراجع عنه."
+	},
+	"deposit": {
+		"category": "economy",
+		"result": "أودعت ١٠٠ عملة في البنك",
+		"tip": "أدخل مبلغاً من المحفظة أو اكتب all لإيداع الرصيد بالكامل.",
+		"options": {
+			"amount": "100"
+		}
+	},
+	"economy": {
+		"category": "economy",
+		"result": "لوحة الاقتصاد · المتجر والمكافآت",
+		"tip": "اختر إنشاء النظام أو ضبط المتجر أو عرض حالته."
+	},
+	"economy create": {
+		"category": "economy",
+		"result": "إنشاء اقتصاد السيرفر",
+		"tip": "ابدأ إعداد نظام العملات للأعضاء ثم راجع إعدادات المكافآت."
+	},
+	"economy delete": {
+		"category": "economy",
+		"result": "حذف اقتصاد السيرفر",
+		"tip": "راجع الحسابات المتأثرة قبل حذف نظام الاقتصاد وبياناته."
+	},
+	"economy settings": {
+		"category": "economy",
+		"result": "العملة والمكافآت",
+		"tip": "افتح إعدادات الاقتصاد لضبط طريقة حصول الأعضاء على العملات.",
+		"permissions": ["ManageGuild"]
+	},
+	"economy shop-role": {
+		"category": "economy",
+		"result": "رتبة VIP · ٥٠٠ عملة",
+		"tip": "اختر رتبة يستطيع البوت منحها وحدد ثمنها بالعملة الافتراضية.",
+		"permissions": ["ManageRoles"],
+		"required": ["role", "price"],
+		"options": {
+			"role": "@VIP",
+			"price": "500"
+		}
+	},
+	"economy status": {
+		"category": "economy",
+		"result": "نظام الاقتصاد · مفعّل",
+		"tip": "استعرض حالة الاقتصاد وإعداداته الحالية من دون تغييرها."
+	},
+	"economy-info": {
+		"category": "economy",
+		"result": "ملخصات الحسابات والسيرفر",
+		"tip": "اختر ملخص حساب عضو أو حركة الاقتصاد في السيرفر بأكمله."
+	},
+	"economy-info account": {
+		"category": "economy",
+		"result": "حساب نور · الرصيد والممتلكات",
+		"tip": "حدد عضواً لاستعراض بيانات حسابه الاقتصادي أو اترك الحقل فارغاً لحسابك.",
+		"options": {
+			"user": "@Noor"
+		}
+	},
+	"economy-info server": {
+		"category": "economy",
+		"result": "ملخص اقتصاد السيرفر",
+		"tip": "اعرض إحصائيات الحسابات والعملات على مستوى السيرفر."
+	},
+	"fun": {
+		"category": "fun",
+		"result": "أدوات الترفيه",
+		"tip": "اختر نوع المزحة أو الصورة ثم أدخل النص أو العضو المطلوب."
+	},
+	"fun ascii": {
+		"category": "fun",
+		"result": "E C L I P S E",
+		"tip": "أدخل كلمة قصيرة ليعيد البوت رسمها باستخدام حروف ورموز.",
+		"required": ["text"],
+		"options": {
+			"text": "Eclipse"
+		}
+	},
+	"fun dad-joke": {
+		"category": "fun",
+		"result": "نكتة اليوم · لماذا عبر القمر الطريق؟",
+		"tip": "شغّل الأمر لتحصل على نكتة عشوائية قصيرة."
+	},
+	"fun fake-tweet": {
+		"category": "fun",
+		"result": "نور · الليلة موعد الفعالية",
+		"tip": "اكتب نصاً لإنشاء صورة تغريدة خيالية. وضّح أنها مزحة عند مشاركتها.",
+		"required": ["tweet"],
+		"options": {
+			"tweet": "الليلة موعد الفعالية",
+			"user": "@Noor"
+		}
+	},
+	"fun hack": {
+		"category": "fun",
+		"result": "مزحة · جارٍ البحث عن وجبة نور المفضلة",
+		"tip": "اختر عضواً لتشغيل محاكاة هزلية. لا يصل البوت إلى حسابه أو ملفاته.",
+		"required": ["user"],
+		"options": {
+			"user": "@Noor"
+		}
+	},
+	"fun iq": {
+		"category": "fun",
+		"result": "نتيجة المزحة · ١٢٥",
+		"tip": "اختر عضواً لنتيجة عشوائية للتسلية فقط.",
+		"options": {
+			"user": ""
+		}
+	},
+	"fun nitro": {
+		"category": "fun",
+		"result": "هدية Nitro خيالية",
+		"tip": "يعرض مزحة هدية وهمية ولا يمنح اشتراكاً حقيقياً."
+	},
+	"fun master-oogway": {
+		"category": "fun",
+		"result": "حكمة اليوم · لكل بداية فرصة",
+		"tip": "اكتب اقتباساً قصيراً لوضعه في قالب صورة الحكمة.",
+		"required": ["quote"],
+		"options": {
+			"quote": "لكل بداية فرصة"
+		}
+	},
+	"fun pepe-sign": {
+		"category": "fun",
+		"result": "اللافتة · مرحباً بالجميع",
+		"tip": "اكتب عبارة قصيرة لتظهر على اللافتة في الصورة.",
+		"required": ["text"],
+		"options": {
+			"text": "مرحباً بالجميع"
+		}
+	},
+	"fun relationship": {
+		"category": "fun",
+		"result": "توافق نور وسما · ٨٦٪",
+		"tip": "حدد العضوين لعرض نسبة عشوائية على سبيل المزاح.",
+		"required": ["first"],
+		"options": {
+			"first": "@Noor",
+			"second": "@Sama"
+		}
+	},
+	"game": {
+		"category": "games",
+		"result": "ألعاب جماعية وسريعة",
+		"tip": "اختر لعبة واقرأ تعليمات الجولة التي تظهر في القناة."
+	},
+	"game 8ball": {
+		"category": "games",
+		"result": "ربما نعم",
+		"tip": "اكتب سؤالاً تناسبه إجابة نعم أو لا لتحصل على رد عشوائي.",
+		"required": ["question"],
+		"options": {
+			"question": "هل سنفوز؟"
+		}
+	},
+	"game fast-type": {
+		"category": "games",
+		"result": "اكتب الجملة قبل الآخرين",
+		"tip": "انسخ الجملة بكتابتها بدقة في القناة قبل بقية اللاعبين."
+	},
+	"game guess-the-number": {
+		"category": "games",
+		"result": "اختر رقماً بين ١ و١٠٠",
+		"tip": "حدد أعلى رقم في الجولة ثم أرسل تخمينك في القناة.",
+		"options": {
+			"maximum": "100"
+		}
+	},
+	"game guess-the-pokemon": {
+		"category": "games",
+		"result": "من في الصورة؟",
+		"tip": "شاهد الصورة التي يعرضها البوت واكتب اسم الشخصية التي تتوقعها."
+	},
+	"game rps": {
+		"category": "games",
+		"result": "حجر أمام مقص · فزت بالجولة",
+		"tip": "اختر حجراً أو ورقة أو مقصاً وقارن اختيارك بحركة البوت.",
+		"required": ["move"],
+		"options": {
+			"move": "rock"
+		}
+	},
+	"game would-you-rather": {
+		"category": "games",
+		"result": "السفر إلى القمر أم أعماق البحر؟",
+		"tip": "اقرأ الخيارين وشارك اختيارك مع بقية الأعضاء."
+	},
+	"give": {
+		"category": "economy",
+		"result": "منح مكافأة لعضو",
+		"tip": "اختر بين عملات اللعبة ونقاط الخبرة ثم حدد العضو والمقدار.",
+		"permissions": ["Administrator"]
+	},
+	"give currency": {
+		"category": "economy",
+		"result": "نور · ١٠٠ عملة إضافية",
+		"tip": "حدد العضو والمبلغ واختر إن كان سيضاف إلى المحفظة أو البنك.",
+		"permissions": ["Administrator"],
+		"required": ["user", "amount"],
+		"options": {
+			"user": "@Noor",
+			"amount": "100",
+			"destination": "wallet"
+		}
+	},
+	"give xp": {
+		"category": "economy",
+		"result": "نور · ١٠٠ نقطة خبرة",
+		"tip": "اختر العضو وأدخل عدد نقاط الخبرة التي تريد إضافتها.",
+		"permissions": ["Administrator"],
+		"required": ["user", "amount"],
+		"options": {
+			"user": "@Noor",
+			"amount": "100"
+		}
+	},
+	"giveaway": {
+		"category": "giveaway",
+		"result": "إدارة السحوبات",
+		"tip": "اختر إنشاء سحب أو استخدم معرّف رسالة سحب موجود لإدارته.",
+		"permissions": ["ManageGuild"]
+	},
+	"giveaway start": {
+		"category": "giveaway",
+		"result": "سحب على رتبة VIP · ساعة واحدة",
+		"tip": "اكتب اسم الجائزة والمدة وحدد عدد الفائزين وقناة السحب عند الحاجة.",
+		"permissions": ["ManageGuild"],
+		"required": ["prize", "duration"],
+		"options": {
+			"prize": "VIP",
+			"duration": "1h",
+			"winners": "1",
+			"channel": ""
+		}
+	},
+	"giveaway end": {
+		"category": "giveaway",
+		"result": "انتهى السحب · الفائز نور",
+		"tip": "الصق معرّف رسالة السحب النشط لإنهائه مبكراً واختيار الفائزين.",
+		"permissions": ["ManageGuild"],
+		"required": ["message-id"],
+		"options": {
+			"message-id": "123456789012345678"
+		}
+	},
+	"giveaway reroll": {
+		"category": "giveaway",
+		"result": "الفائز الجديد · سما",
+		"tip": "أدخل معرّف رسالة سحب انتهى لاختيار فائز بديل.",
+		"permissions": ["ManageGuild"],
+		"required": ["message-id"],
+		"options": {
+			"message-id": "123456789012345678"
+		}
+	},
+	"giveaway delete": {
+		"category": "giveaway",
+		"result": "حذف السحب ورسالته",
+		"tip": "تحقق من معرّف الرسالة. يحذف هذا الخيار السحب دون اختيار فائز.",
+		"permissions": ["ManageGuild"],
+		"required": ["message-id"],
+		"options": {
+			"message-id": "123456789012345678"
+		}
+	},
+	"heist": {
+		"category": "economy",
+		"result": "فريق جديد · بانتظار المشاركين",
+		"tip": "حدد حصة المشاركة من رصيد اللعبة واترك للأعضاء وقتاً للانضمام.",
+		"options": {
+			"stake": ""
+		}
+	},
+	"help": {
+		"category": "info",
+		"result": "دليل الأوامر · عرض الرتبة",
+		"tip": "ابحث باسم أمر محدد أو افتح القائمة كاملة لتصفح التصنيفات.",
+		"options": {
+			"query": "rank"
+		}
+	},
+	"how": {
+		"category": "fun",
+		"result": "اختر لعبة النسب",
+		"tip": "اختر نوع المزحة. النتيجة عشوائية ولا تعطي معلومات حقيقية عن أحد."
+	},
+	"how gay": {
+		"category": "fun",
+		"result": "نتيجة عشوائية · ٣٨٪",
+		"tip": "هذه مزحة لا تحدد ميول أي شخص. استخدمها عن نفسك فقط.",
+		"options": {
+			"user": ""
+		}
+	},
+	"how sus": {
+		"category": "fun",
+		"result": "مؤشر الشك · ٤٢٪",
+		"tip": "اترك خانة العضو فارغة لتجربة مؤشر عشوائي عن نفسك.",
+		"options": {
+			"user": ""
+		}
+	},
+	"how stupid": {
+		"category": "fun",
+		"result": "نتيجة المزحة · ١٢٪",
+		"tip": "النتيجة عشوائية ولا تقيس الذكاء. جرّبها على نفسك.",
+		"options": {
+			"user": ""
+		}
+	},
+	"how simp": {
+		"category": "fun",
+		"result": "مؤشر الإعجاب · ٧٥٪",
+		"tip": "اعرض نسبة فكاهية عشوائية من دون استنتاجات عن الآخرين.",
+		"options": {
+			"user": ""
+		}
+	},
+	"how drunk": {
+		"category": "fun",
+		"result": "نتيجة اللعبة · ٢١٪",
+		"tip": "يعرض رقماً عشوائياً للتسلية ولا يفحص الحالة الفعلية.",
+		"options": {
+			"user": ""
+		}
+	},
+	"how high": {
+		"category": "fun",
+		"result": "نتيجة اللعبة · ٦٪",
+		"tip": "جرّب النسبة العشوائية على نفسك. لا تعكس النتيجة أي حالة فعلية.",
+		"options": {
+			"user": ""
+		}
+	},
+	"idea": {
+		"category": "community",
+		"result": "لوحة أفكار السيرفر",
+		"tip": "اختر مشاركة فكرة أو إعداد مكان استقبال الأفكار."
+	},
+	"idea submit": {
+		"category": "community",
+		"result": "اقتراح جديد · بطولة أسبوعية",
+		"tip": "لخّص اقتراحك في حقل الفكرة لينشر في لوحة السيرفر.",
+		"required": ["idea"],
+		"options": {
+			"idea": "بطولة أسبوعية"
+		}
+	},
+	"idea settings": {
+		"category": "community",
+		"result": "قناة الأفكار · اقتراحات",
+		"tip": "حدد القناة التي تُعرض فيها أفكار الأعضاء.",
+		"permissions": ["ManageGuild"]
+	},
+	"impersonate": {
+		"category": "community",
+		"result": "رسالة تمثيلية · أهلاً بفريقنا",
+		"tip": "اختر عضواً ونصاً لمحاكاة الرسالة بإذنه، وبيّن أنها مزحة.",
+		"permissions": ["ManageWebhooks"],
+		"required": ["user", "message"],
+		"options": {
+			"user": "@Noor",
+			"message": "أهلاً بفريقنا"
+		}
+	},
+	"inventory": {
+		"category": "economy",
+		"result": "محتويات الحقيبة · ٣ عناصر",
+		"tip": "استعرض أغراضك في اللعبة أو حدد عضواً لعرض حقيبته.",
+		"options": {
+			"user": "@Noor"
+		}
+	},
+	"invites": {
+		"category": "community",
+		"result": "الدعوات · الأعضاء والمتصدرون",
+		"tip": "اختر إحصائيات عضو أو ترتيب الداعين أو إعدادات التتبع."
+	},
+	"invites view": {
+		"category": "community",
+		"result": "نور · ١٢ دعوة",
+		"tip": "اختر عضواً لعرض أرقام دعواته أو اترك الحقل فارغاً لدعواتك.",
+		"options": {
+			"user": "@Noor"
+		}
+	},
+	"invites top": {
+		"category": "community",
+		"result": "أكثر الداعين · نور ثم سما",
+		"tip": "استعرض ترتيب الأعضاء وفق الدعوات المسجّلة في السيرفر."
+	},
+	"invites settings": {
+		"category": "community",
+		"result": "تتبّع الدعوات · إعداد القنوات",
+		"tip": "راجع إعدادات التتبع وحدد طريقة تسجيل الدعوات الجديدة.",
+		"permissions": ["ManageGuild"]
+	},
+	"kick": {
+		"category": "moderation",
+		"result": "إخراج نور من السيرفر",
+		"tip": "اختر العضو وأضف السبب. يستطيع العضو العودة بدعوة صالحة.",
+		"permissions": ["KickMembers"],
+		"required": ["user"],
+		"options": {
+			"user": "@Noor",
+			"reason": ""
+		}
+	},
+	"leaderboard": {
+		"category": "economy",
+		"result": "قوائم المتصدرين",
+		"tip": "اختر ترتيب الأعضاء حسب الثروة أو نقاط الخبرة."
+	},
+	"leaderboard economy": {
+		"category": "economy",
+		"result": "أغنى الأعضاء · نور في المركز الأول",
+		"tip": "حدد النطاق ثم اختر الترتيب بإجمالي الرصيد أو المحفظة أو البنك.",
+		"options": {
+			"scope": "",
+			"sort": ""
+		}
+	},
+	"leaderboard levels": {
+		"category": "economy",
+		"result": "المركز الأول · سما في المستوى ٢٤",
+		"tip": "قارن نقاط الخبرة والمستويات بين أعضاء السيرفر."
+	},
+	"levelling": {
+		"category": "levelling",
+		"result": "إدارة المستويات",
+		"tip": "اختر إعداد النظام أو تعديل المكافآت ومضاعفات الخبرة.",
+		"permissions": ["ManageGuild"]
+	},
+	"levelling setup": {
+		"category": "levelling",
+		"result": "بدء نظام المستويات",
+		"tip": "اتبع خطوات الإعداد لتحديد كيفية اكتساب الأعضاء لنقاط الخبرة.",
+		"permissions": ["ManageGuild"]
+	},
+	"levelling edit": {
+		"category": "levelling",
+		"result": "خيارات الخبرة والترقية",
+		"tip": "راجع إعدادات النظام الموجود وعدّل الخيارات المطلوبة.",
+		"permissions": ["ManageGuild"]
+	},
+	"levelling boosts": {
+		"category": "levelling",
+		"result": "مضاعف الخبرة · الضعف",
+		"tip": "حدد أين أو لمن ينطبق مضاعف الخبرة من لوحة المضاعفات.",
+		"permissions": ["ManageGuild"]
+	},
+	"levelling rewards": {
+		"category": "levelling",
+		"result": "المستوى ١٠ · رتبة VIP",
+		"tip": "اربط كل مستوى بالرتبة التي يمنحها البوت عند بلوغه.",
+		"permissions": ["ManageGuild"]
+	},
+	"levelling ignored": {
+		"category": "levelling",
+		"result": "استثناءات احتساب الخبرة",
+		"tip": "اختر القنوات أو الرتب المستثناة من اكتساب النقاط.",
+		"permissions": ["ManageGuild"]
+	},
+	"levelling reset": {
+		"category": "levelling",
+		"result": "إزالة إعدادات المستويات",
+		"tip": "يزيل إعدادات النظام ويحتفظ بنقاط الخبرة التي جمعها الأعضاء.",
+		"permissions": ["ManageGuild"]
+	},
+	"lock": {
+		"category": "moderation",
+		"result": "قناة النقاش · مغلقة للكتابة",
+		"tip": "حدد القناة واكتب سبب الإغلاق. استخدم أمر الفتح لإعادة الكتابة.",
+		"permissions": ["ManageChannels"],
+		"options": {
+			"channel": "",
+			"reason": ""
+		}
+	},
+	"lookup": {
+		"category": "community",
+		"result": "بحث ومعلومات",
+		"tip": "اختر مصدر المعلومة ثم أدخل موضوع البحث أو النص المطلوب."
+	},
+	"lookup advice": {
+		"category": "community",
+		"result": "نصيحة اليوم · خذ وقتك في التعلّم",
+		"tip": "اطلب نصيحة عشوائية دون إدخال أي حقول."
+	},
+	"lookup animal-fact": {
+		"category": "community",
+		"result": "صورة ومعلومة عن القطط",
+		"tip": "اختر حيواناً من القائمة ليعرض البوت صورته ومعلومة عنه.",
+		"required": ["animal"],
+		"options": {
+			"animal": "cat"
+		}
+	},
+	"lookup meme": {
+		"category": "community",
+		"result": "صورة ترفيهية من مجتمع الميمز",
+		"tip": "حدد المجتمع المتاح أو اترك الحقل فارغاً للاختيار الافتراضي.",
+		"options": {
+			"subreddit": ""
+		}
+	},
+	"lookup minecraft": {
+		"category": "community",
+		"result": "مثال · السيرفر متصل",
+		"tip": "أدخل عنوان سيرفر اللعبة الصحيح وحدد إصدار اللعبة عند الحاجة.",
+		"required": ["address"],
+		"options": {
+			"address": "play.example.org",
+			"edition": ""
+		}
+	},
+	"lookup translate": {
+		"category": "community",
+		"result": "النص المترجم · Good morning",
+		"tip": "اختر لغة النتيجة ثم اكتب النص الذي تريد ترجمته.",
+		"required": ["to", "text"],
+		"options": {
+			"to": "en",
+			"text": "صباح الخير"
+		}
+	},
+	"lookup wiki": {
+		"category": "community",
+		"result": "القمر · القمر الطبيعي للأرض",
+		"tip": "اكتب عنوان الموضوع ليظهر ملخص من ويكيبيديا.",
+		"required": ["query"],
+		"options": {
+			"query": "القمر"
+		}
+	},
+	"lottery": {
+		"category": "economy",
+		"result": "سحب تذاكر السيرفر",
+		"tip": "راجع حالة السحب وتكلفة التذكرة بعملات اللعبة قبل المشاركة."
+	},
+	"lottery info": {
+		"category": "economy",
+		"result": "السحب القادم · تذكرة بـ١٠ عملات",
+		"tip": "اعرض الموعد وقيمة الجائزة وسعر الدخول قبل حجز التذاكر."
+	},
+	"lottery enter": {
+		"category": "economy",
+		"result": "تم تسجيل تذكرتين",
+		"tip": "حدد عدد التذاكر وتأكد من توفر الرصيد الافتراضي المطلوب.",
+		"options": {
+			"tickets": "2"
+		}
+	},
+	"lottery setup": {
+		"category": "economy",
+		"result": "سحب يومي في قناة الفعاليات",
+		"tip": "حدد سعر التذكرة وقناة الإعلان ثم اختر تكرار السحب والفائزين.",
+		"permissions": ["ManageGuild"],
+		"required": ["entry-fee", "channel"],
+		"options": {
+			"entry-fee": "10",
+			"channel": "#events",
+			"frequency": "daily",
+			"winners": "",
+			"base-pool": ""
+		}
+	},
+	"lottery freeze": {
+		"category": "economy",
+		"result": "تجميد السحب · مفعّل",
+		"tip": "اختر القيمة الصحيحة للتجميد أو القيمة الخاطئة لاستئناف السحب.",
+		"permissions": ["ManageGuild"],
+		"required": ["frozen"],
+		"options": {
+			"frozen": "true"
+		}
+	},
+	"lottery delete": {
+		"category": "economy",
+		"result": "إزالة سحب التذاكر",
+		"tip": "راجع تفاصيل السحب الحالي قبل إزالته من السيرفر.",
+		"permissions": ["ManageGuild"]
+	},
+	"member-count": {
+		"category": "info",
+		"result": "إجمالي الأعضاء · ١٢٨٠",
+		"tip": "اختر نوع الرسم البياني لمقارنة أعداد الأعضاء والبوتات.",
+		"options": {
+			"chart-type": ""
+		}
+	},
+	"modmail": {
+		"category": "moderation",
+		"result": "مراسلة إدارة السيرفر",
+		"tip": "اختر فتح محادثة أو إغلاقها أو ضبط إعدادات البريد."
+	},
+	"modmail open": {
+		"category": "moderation",
+		"result": "رسالة جديدة إلى المشرفين",
+		"tip": "اكتب رسالتك في النموذج. تصلك ردود الإدارة برسائل ديسكورد الخاصة."
+	},
+	"modmail close": {
+		"category": "moderation",
+		"result": "أُغلقت محادثة الدعم",
+		"tip": "أنه المحادثة الحالية بعد الانتهاء من معالجة الطلب.",
+		"permissions": ["ManageMessages"]
+	},
+	"modmail settings": {
+		"category": "moderation",
+		"result": "إعداد بريد المشرفين",
+		"tip": "اختر مكان استقبال الرسائل ومن يستطيع الرد من فريق الإدارة.",
+		"permissions": ["ManageGuild"]
+	},
+	"music": {
+		"category": "music",
+		"result": "مشغّل الموسيقى",
+		"tip": "اختر التحكم بالتشغيل أو بقائمة الانتظار. لتشغيل مقطع جديد استخدم أمر التشغيل."
+	},
+	"music queue": {
+		"category": "music",
+		"result": "قائمة الانتظار · ٣ مقاطع",
+		"tip": "استعرض ترتيب المقاطع المقبلة. أدخل رقم الصفحة إذا كانت القائمة طويلة.",
+		"options": {
+			"page": ""
+		}
+	},
+	"music nowplaying": {
+		"category": "music",
+		"result": "يُشغّل الآن · Moonlight",
+		"tip": "اعرض عنوان المقطع الحالي وتفاصيل تشغيله."
+	},
+	"music skip": {
+		"category": "music",
+		"result": "المقطع التالي · Aurora",
+		"tip": "انتقل إلى المقطع التالي في قائمة الانتظار بالقناة الصوتية."
+	},
+	"music pause": {
+		"category": "music",
+		"result": "توقف مؤقت عند ٠١∶١٨",
+		"tip": "أوقف المقطع مؤقتاً مع الحفاظ على موضع التشغيل."
+	},
+	"music resume": {
+		"category": "music",
+		"result": "استئناف Moonlight",
+		"tip": "أكمل تشغيل المقطع بعد الإيقاف المؤقت من الموضع نفسه."
+	},
+	"music stop": {
+		"category": "music",
+		"result": "توقف التشغيل وأُفرغت القائمة",
+		"tip": "ينهي المقطع ويمسح قائمة الانتظار. للإيقاف المؤقت استخدم خيار الإيقاف المؤقت."
+	},
+	"music loop": {
+		"category": "music",
+		"result": "تكرار المقطع الحالي",
+		"tip": "اختر تكرار مقطع واحد أو القائمة كاملة أو إلغاء التكرار.",
+		"required": ["mode"],
+		"options": {
+			"mode": "track"
+		}
+	},
+	"music shuffle": {
+		"category": "music",
+		"result": "تغيّر ترتيب المقاطع القادمة",
+		"tip": "اخلط قائمة الانتظار لتشغيل المقاطع التالية بترتيب عشوائي."
+	},
+	"music remove": {
+		"category": "music",
+		"result": "أُزيل المقطع رقم ٢",
+		"tip": "راجع ترتيب القائمة ثم أدخل رقم المقطع المطلوب حذفه منها.",
+		"required": ["position"],
+		"options": {
+			"position": "2"
+		}
+	},
+	"music clear": {
+		"category": "music",
+		"result": "لا توجد مقاطع قادمة",
+		"tip": "يفرغ قائمة الانتظار ويترك المقطع الحالي قيد التشغيل."
+	},
+	"music volume": {
+		"category": "music",
+		"result": "مستوى الصوت · ٦٠٪",
+		"tip": "اكتب النسبة المطلوبة أو اتركها فارغة لعرض المستوى الحالي.",
+		"options": {
+			"percent": "60"
+		}
+	},
+	"music system": {
+		"category": "music",
+		"result": "إعدادات الموسيقى والصلاحيات",
+		"tip": "اترك حقل الإجراء فارغاً لفتح لوحة تفعيل الموسيقى وتحديد من يستخدمها.",
+		"permissions": ["ManageGuild"],
+		"options": {
+			"action": ""
+		}
+	},
+	"music leave": {
+		"category": "music",
+		"result": "غادر البوت القناة الصوتية",
+		"tip": "ينهي التشغيل ويفصل البوت عن القناة الصوتية الحالية."
+	},
+	"music status": {
+		"category": "music",
+		"result": "مصادر الصوت والمشغلات",
+		"tip": "راجع مصادر المقاطع والمشغلات المتاحة على الاستضافة عند تعثر التشغيل."
+	},
+	"mute": {
+		"category": "moderation",
+		"result": "تقييد نور لمدة ١٠ دقائق",
+		"tip": "اختر العضو وحدد مدة التقييد وسببه. ينتهي التقييد بعد انقضاء المدة.",
+		"permissions": ["ModerateMembers"],
+		"required": ["user", "duration"],
+		"options": {
+			"user": "@Noor",
+			"duration": "10m",
+			"reason": ""
+		}
+	},
+	"nickname": {
+		"category": "moderation",
+		"result": "اللقب الجديد · Nova",
+		"tip": "اختر العضو واكتب لقبه الجديد. ترك اللقب فارغاً يزيل اللقب الحالي.",
+		"permissions": ["ManageNicknames"],
+		"required": ["user"],
+		"options": {
+			"user": "@Noor",
+			"nickname": "Nova"
+		}
+	},
+	"permissions": {
+		"category": "info",
+		"result": "نور · عرض القنوات وإرسال الرسائل",
+		"tip": "حدد عضواً لمراجعة صلاحياته في السيرفر أو اترك الحقل فارغاً لصلاحياتك.",
+		"options": {
+			"user": "@Noor"
+		}
+	},
+	"pet": {
+		"category": "economy",
+		"result": "رفيقك الافتراضي",
+		"tip": "اختر المتجر أو افتح بطاقة رفيقك للعناية به وتغيير اسمه."
+	},
+	"pet shop": {
+		"category": "economy",
+		"result": "متجر الرفاق · الفئة الشائعة",
+		"tip": "اختر مستوى الندرة لتصفية الرفاق المتاحين في المتجر.",
+		"options": {
+			"rarity": "common"
+		}
+	},
+	"pet rename": {
+		"category": "economy",
+		"result": "اسم رفيقك الجديد · لونا",
+		"tip": "اكتب الاسم الجديد للرفيق الذي تملكه في اللعبة.",
+		"required": ["name"],
+		"options": {
+			"name": "لونا"
+		}
+	},
+	"pet rehome": {
+		"category": "economy",
+		"result": "مقابل التخلي · نصف سعر الشراء",
+		"tip": "راجع اختيارك قبل التخلي عن الرفيق مقابل نصف سعره بالعملة الافتراضية."
+	},
+	"pet view": {
+		"category": "economy",
+		"result": "لونا · بطاقة الرفيق",
+		"tip": "اعرض حالة رفيقك الحالي لمعرفة ما يحتاج إليه."
+	},
+	"pet feed": {
+		"category": "economy",
+		"result": "تناولت لونا وجبتها",
+		"tip": "أطعم رفيقك الافتراضي ثم راجع حالته من بطاقته."
+	},
+	"pet walk": {
+		"category": "economy",
+		"result": "خرجت لونا في نزهة",
+		"tip": "اصطحب رفيقك الافتراضي في نزهة عندما يصبح الإجراء متاحاً."
+	},
+	"ping": {
+		"category": "info",
+		"result": "زمن الاستجابة · ٤٢ مللي ثانية",
+		"tip": "شغّل الأمر دون مدخلات لقياس سرعة استجابة البوت في تلك اللحظة."
+	},
+	"play": {
+		"category": "music",
+		"result": "يُشغّل الآن · Moonlight",
+		"tip": "ادخل قناة صوتية واكتب اسم المقطع أو رابطه. اختر التشغيل التالي لتقديمه على بقية القائمة.",
+		"required": ["query"],
+		"options": {
+			"query": "Moonlight",
+			"next": ""
+		}
+	},
+	"poll": {
+		"category": "community",
+		"result": "موعد اللقاء؟ · الجمعة أم السبت",
+		"tip": "اكتب سؤالك وافصل بين الإجابات بعلامة | كما في الصورة. اختر من إجابتين إلى عشر إجابات.",
+		"permissions": ["SendPolls"],
+		"required": ["question", "answers"],
+		"options": {
+			"question": "موعد اللقاء؟",
+			"answers": "الجمعة | السبت",
+			"hours": "",
+			"multiple": ""
+		}
+	},
+	"prefix": {
+		"category": "settings",
+		"result": "بادئة الأوامر في السيرفر",
+		"tip": "اعرض الرمز المستخدم قبل الأوامر النصية. يمكن للإدارة تغييره من الإعدادات.",
+		"permissions": ["ManageGuild"]
+	},
+	"privacy": {
+		"category": "info",
+		"result": "خصوصية بيانات الاستخدام",
+		"tip": "راجع تفاصيل التحليلات وحدد إن كنت تريد المشاركة أو حذف بياناتك منها."
+	},
+	"privacy info": {
+		"category": "info",
+		"result": "حالة مشاركة بيانات الاستخدام",
+		"tip": "راجع ما تجمعه إحصائيات الاستخدام وحالة اشتراكك فيها."
+	},
+	"privacy opt-out": {
+		"category": "info",
+		"result": "توقّف جمع بيانات الاستخدام",
+		"tip": "يوقف تسجيل استخدامك المقبل في التحليلات. لحذف السجل السابق اختر المسح."
+	},
+	"privacy opt-in": {
+		"category": "info",
+		"result": "المشاركة في التحليلات مفعّلة",
+		"tip": "اسمح من جديد بإدراج استخدامك للبوت في التحليلات."
+	},
+	"privacy erase": {
+		"category": "info",
+		"result": "مسح سجل التحليلات وإيقاف المشاركة",
+		"tip": "يحذف بياناتك من تحليلات الاستخدام ويلغي اشتراكك فيها."
+	},
+	"profile": {
+		"category": "info",
+		"result": "ملفك الشخصي",
+		"tip": "اعرض بطاقة عضو أو عدّل بياناتك أو احذف الملف الذي أنشأته."
+	},
+	"profile view": {
+		"category": "info",
+		"result": "نور · أحب التصوير والموسيقى",
+		"tip": "اختر عضواً لديه ملف أو اترك الخانة فارغة لرؤية بطاقتك.",
+		"options": {
+			"user": "@Noor"
+		}
+	},
+	"profile set": {
+		"category": "info",
+		"result": "نبذتي · أحب التصوير",
+		"tip": "اكتب نبذة قصيرة وأغنيتك المفضلة. أضف فقط ما تود مشاركته مع الآخرين.",
+		"required": ["about", "favourite-song"],
+		"options": {
+			"about": "أحب التصوير",
+			"favourite-song": "Moonlight",
+			"favourite-game": "",
+			"hobbies": "",
+			"birthday": ""
+		}
+	},
+	"profile delete": {
+		"category": "info",
+		"result": "إزالة الملف الشخصي",
+		"tip": "استخدمه لحذف الملف الذي أنشأته داخل البوت."
+	},
+	"raid-protection": {
+		"category": "settings",
+		"result": "حماية الانضمام · قناة التنبيهات",
+		"tip": "حدد قناة خاصة بالتنبيهات أو عمراً أدنى للحساب، ثم راجع حدود الانضمام وفعّل الحماية.",
+		"permissions": ["ManageGuild", "ModerateMembers"]
+	},
+	"rank": {
+		"category": "levelling",
+		"result": "نور · المستوى ١٢ · المركز ٣",
+		"tip": "اختر عضواً لرؤية بطاقة مستواه أو اترك الحقل فارغاً لعرض ترتيبك وتقدّمك.",
+		"options": {
+			"user": "@Noor"
+		}
+	},
+	"remind": {
+		"category": "community",
+		"result": "التذكيرات",
+		"tip": "اختر إنشاء تذكير جديد أو استعرض التذكيرات التي تنتظرك."
+	},
+	"remind me": {
+		"category": "community",
+		"result": "سأذكّرك باللقاء بعد ٣٠ دقيقة",
+		"tip": "اكتب المدة ثم موضوع التذكير. استخدم m للدقائق وh للساعات وd للأيام.",
+		"required": ["in", "about"],
+		"options": {
+			"in": "30m",
+			"about": "لقاء الفريق"
+		}
+	},
+	"remind list": {
+		"category": "community",
+		"result": "تذكير قادم · لقاء الفريق",
+		"tip": "راجع مواعيد تذكيراتك المعلّقة ونص كل تذكير."
+	},
+	"reset": {
+		"category": "economy",
+		"result": "تصفير بيانات السيرفر",
+		"tip": "اختر النطاق بعناية. قد يشمل التصفير حساب عضو أو كل الحسابات أو نقاط الخبرة.",
+		"permissions": ["Administrator"]
+	},
+	"reset user": {
+		"category": "economy",
+		"result": "تصفير حساب نور الاقتصادي",
+		"tip": "اختر العضو بعد التأكد من اسمه. سيُمسح حسابه في اقتصاد هذا السيرفر.",
+		"permissions": ["Administrator"],
+		"required": ["user"],
+		"options": {
+			"user": "@Noor"
+		}
+	},
+	"reset server": {
+		"category": "economy",
+		"result": "تصفير اقتصاد جميع الأعضاء",
+		"tip": "يشمل كل الحسابات الاقتصادية في السيرفر. راجع النطاق قبل المتابعة.",
+		"permissions": ["Administrator"]
+	},
+	"reset levels": {
+		"category": "economy",
+		"result": "تصفير خبرة جميع الأعضاء",
+		"tip": "يمسح تقدّم المستويات في السيرفر. تأكد من أن هذا هو المطلوب قبل المتابعة.",
+		"permissions": ["Administrator"]
+	},
+	"rob": {
+		"category": "economy",
+		"result": "محاولة سرقة داخل اللعبة",
+		"tip": "اختر حساب لاعب في اقتصاد السيرفر. النتيجة تخص عملات اللعبة فقط.",
+		"required": ["user"],
+		"options": {
+			"user": "@Noor"
+		}
+	},
+	"role": {
+		"category": "moderation",
+		"result": "إدارة رتب عضو",
+		"tip": "اختر الإضافة أو الإزالة ثم حدد العضو والرتبة.",
+		"permissions": ["ManageRoles"]
+	},
+	"role add": {
+		"category": "moderation",
+		"result": "نور حصل على رتبة VIP",
+		"tip": "اختر عضواً ورتبة تقع تحت رتبة البوت ليتمكن من منحها.",
+		"permissions": ["ManageRoles"],
+		"required": ["user", "role"],
+		"options": {
+			"user": "@Noor",
+			"role": "@VIP"
+		}
+	},
+	"role remove": {
+		"category": "moderation",
+		"result": "أُزيلت رتبة VIP من نور",
+		"tip": "حدد العضو والرتبة المراد سحبها منه. تبقى الرتبة في السيرفر.",
+		"permissions": ["ManageRoles"],
+		"required": ["user", "role"],
+		"options": {
+			"user": "@Noor",
+			"role": "@VIP"
+		}
+	},
+	"role-info": {
+		"category": "info",
+		"result": "رتبة VIP · ٢٤ عضواً",
+		"tip": "اختر الرتبة من القائمة لعرض تفاصيلها وصلاحياتها.",
+		"required": ["role"],
+		"options": {
+			"role": "@VIP"
+		}
+	},
+	"role-menu": {
+		"category": "settings",
+		"result": "اختر رتبتك · ألعاب أو فن",
+		"tip": "أنشئ لوحة تتيح للأعضاء اختيار الرتب المسموحة بأنفسهم.",
+		"permissions": ["ManageRoles"]
+	},
+	"say": {
+		"category": "moderation",
+		"result": "أهلاً بكم في الفعالية",
+		"tip": "اكتب الرسالة وحدد القناة. يمكنك اختيار إرسالها داخل بطاقة منسقة.",
+		"permissions": ["ManageGuild"],
+		"required": ["message"],
+		"options": {
+			"message": "أهلاً بكم في الفعالية",
+			"channel": "",
+			"as-embed": ""
+		}
+	},
+	"schedule": {
+		"category": "settings",
+		"result": "الرسائل المجدولة",
+		"tip": "اختر إضافة رسالة مؤجلة أو اعرض الرسائل التي تنتظر النشر.",
+		"permissions": ["ManageGuild"]
+	},
+	"schedule add": {
+		"category": "settings",
+		"result": "إعلان اللقاء بعد ٣٠ دقيقة",
+		"tip": "اختر القناة والمدة والتكرار ثم اكتب الرسالة التي سيُرسلها البوت.",
+		"permissions": ["ManageGuild"],
+		"required": ["channel", "in", "repeat", "message"],
+		"options": {
+			"channel": "#general",
+			"in": "30m",
+			"repeat": "once",
+			"message": "لقاء الفريق"
+		}
+	},
+	"schedule list": {
+		"category": "settings",
+		"result": "الإعلان التالي · لقاء الفريق",
+		"tip": "راجع الرسائل المجدولة ومواعيد نشرها في السيرفر.",
+		"permissions": ["ManageGuild"]
+	},
+	"server-info": {
+		"category": "info",
+		"result": "Eclipse · معلومات السيرفر",
+		"tip": "اعرض بيانات السيرفر الحالي وإحصائياته دون إدخال اسم أو معرّف."
+	},
+	"shop": {
+		"category": "economy",
+		"result": "المتجر · العناصر المتاحة",
+		"tip": "اختر القسم لتصفح المعروضات وأسعارها بعملات اللعبة.",
+		"options": {
+			"section": ""
+		}
+	},
+	"slowmode": {
+		"category": "moderation",
+		"result": "رسالة واحدة كل ١٠ ثوانٍ",
+		"tip": "أدخل المدة بين الرسائل وحدد القناة. اكتب 0 لإلغاء الوضع البطيء.",
+		"permissions": ["ManageChannels"],
+		"required": ["duration"],
+		"options": {
+			"duration": "10s",
+			"channel": ""
+		}
+	},
+	"softban": {
+		"category": "moderation",
+		"result": "قائمة الحظر المؤقت",
+		"tip": "اختر حظراً لمدة محددة أو ارفع حظراً أو اعرض القائمة.",
+		"permissions": ["BanMembers"]
+	},
+	"softban add": {
+		"category": "moderation",
+		"result": "حظر نور لمدة ١٢ ساعة",
+		"tip": "أدخل العضو والمدة مثل 12h أو 7d وأضف السبب عند الحاجة.",
+		"permissions": ["BanMembers"],
+		"required": ["user", "duration"],
+		"options": {
+			"user": "@Noor",
+			"duration": "12h",
+			"reason": ""
+		}
+	},
+	"softban remove": {
+		"category": "moderation",
+		"result": "رُفع الحظر المؤقت",
+		"tip": "انسخ معرّف المستخدم من قائمة الحظر المؤقت وأدخله قبل انتهاء المدة.",
+		"permissions": ["BanMembers"],
+		"required": ["user-id"],
+		"options": {
+			"user-id": "123456789012345678"
+		}
+	},
+	"softban list": {
+		"category": "moderation",
+		"result": "حظر مؤقت واحد قيد التنفيذ",
+		"tip": "راجع الأعضاء المحظورين مؤقتاً وموعد انتهاء كل حظر.",
+		"permissions": ["BanMembers"]
+	},
+	"starboard": {
+		"category": "community",
+		"result": "لوحة الرسائل المميزة",
+		"tip": "اختر قناة العرض وعدد التفاعلات المطلوبة لإبراز الرسائل.",
+		"permissions": ["ManageGuild"]
+	},
+	"sticky-message": {
+		"category": "settings",
+		"result": "رسائل القنوات الثابتة",
+		"tip": "اختر قناة لإعداد الرسالة أو تعطيلها أو راجع الرسائل الحالية.",
+		"permissions": ["ManageGuild"]
+	},
+	"sticky-message setup": {
+		"category": "settings",
+		"result": "قواعد الدردشة · إعادة النشر بعد ٥ رسائل",
+		"tip": "حدد القناة والنص وعدد الرسائل التي تسبق إعادة نشر النص الثابت.",
+		"permissions": ["ManageGuild"],
+		"required": ["channel", "message", "cap"],
+		"options": {
+			"channel": "#general",
+			"message": "قواعد الدردشة",
+			"cap": "5"
+		}
+	},
+	"sticky-message disable": {
+		"category": "settings",
+		"result": "توقفت الرسالة الثابتة",
+		"tip": "حدد القناة التي تريد إيقاف إعادة نشر الرسالة فيها.",
+		"permissions": ["ManageGuild"],
+		"required": ["channel"],
+		"options": {
+			"channel": "#general"
+		}
+	},
+	"sticky-message check": {
+		"category": "settings",
+		"result": "الرسائل الثابتة · قناة النقاش",
+		"tip": "راجع القنوات التي تحتوي على رسائل ثابتة وإعداداتها.",
+		"permissions": ["ManageGuild"]
+	},
+	"suggest": {
+		"category": "developer",
+		"result": "وصل اقتراحك إلى فريق البوت",
+		"tip": "اكتب التغيير الذي تقترحه للبوت. لأفكار السيرفر استخدم لوحة الأفكار.",
+		"required": ["suggestion"],
+		"options": {
+			"suggestion": "اختصارات إضافية"
+		}
+	},
+	"temp-voice": {
+		"category": "community",
+		"result": "انضم لإنشاء غرفة صوتية",
+		"tip": "اضبط قناة الدخول ليحصل العضو على غرفة مؤقتة تُحذف عند خروج الجميع.",
+		"permissions": ["ManageGuild"]
+	},
+	"ticket": {
+		"category": "tickets",
+		"result": "لوحة الدعم · الإعداد وحالة التذاكر",
+		"tip": "اختر إعداد لوحة جديدة أو فحص حالتها أو إيقافها.",
+		"permissions": ["ManageGuild"]
+	},
+	"ticket setup": {
+		"category": "tickets",
+		"result": "الدعم الفني · افتح تذكرة",
+		"tip": "حدد قناة اللوحة وفئة التذاكر وقناة حفظ المحادثات ورتبة الدعم، ثم راجع رسالة اللوحة.",
+		"permissions": ["ManageGuild"],
+		"required": ["panel-channel", "category", "transcripts", "staff-role"],
+		"options": {
+			"panel-channel": "#support",
+			"category": "Tickets",
+			"transcripts": "#transcripts",
+			"staff-role": "@Support",
+			"message": "",
+			"button-label": ""
+		}
+	},
+	"ticket status": {
+		"category": "tickets",
+		"result": "لوحة الدعم · جاهزة لاستقبال الطلبات",
+		"tip": "راجع وجهة التذاكر وقنواتها وإعدادات الفريق قبل تجربة فتح تذكرة.",
+		"permissions": ["ManageGuild"]
+	},
+	"ticket disable": {
+		"category": "tickets",
+		"result": "توقف استقبال التذاكر",
+		"tip": "استخدمه عند الحاجة إلى إيقاف لوحة التذاكر في السيرفر.",
+		"permissions": ["ManageGuild"]
+	},
+	"transfer": {
+		"category": "economy",
+		"result": "حوّلت إلى نور ١٠٠ عملة",
+		"tip": "اختر المستلم واكتب المبلغ من رصيد محفظتك داخل اللعبة.",
+		"required": ["user", "amount"],
+		"options": {
+			"user": "@Noor",
+			"amount": "100"
+		}
+	},
+	"treasure": {
+		"category": "economy",
+		"result": "كنوز الدردشة",
+		"tip": "اختر إعداد ظهور الكنوز أو راجع الحالة الحالية للسيرفر.",
+		"permissions": ["ManageGuild"]
+	},
+	"treasure configure": {
+		"category": "economy",
+		"result": "ظهور الكنوز في الدردشة · مفعّل",
+		"tip": "اختر التفعيل ثم حدد نطاق عدد الرسائل ونطاق قيمة المكافأة.",
+		"permissions": ["ManageGuild"],
+		"required": ["enabled"],
+		"options": {
+			"enabled": "true",
+			"min-messages": "",
+			"max-messages": "",
+			"min-amount": "",
+			"max-amount": ""
+		}
+	},
+	"treasure status": {
+		"category": "economy",
+		"result": "إعدادات الكنوز الحالية",
+		"tip": "اعرض حالة الميزة وحدود المكافآت من دون تعديلها.",
+		"permissions": ["ManageGuild"]
+	},
+	"unban": {
+		"category": "moderation",
+		"result": "رُفع الحظر عن المستخدم",
+		"tip": "أدخل معرّف المستخدم الرقمي من قائمة الحظر وأضف سبب الرفع.",
+		"permissions": ["BanMembers"],
+		"required": ["user-id"],
+		"options": {
+			"user-id": "123456789012345678",
+			"reason": ""
+		}
+	},
+	"unlock": {
+		"category": "moderation",
+		"result": "قناة النقاش · مفتوحة للكتابة",
+		"tip": "اختر القناة المقفلة لاستعادة الكتابة فيها وحدد السبب عند الحاجة.",
+		"permissions": ["ManageChannels"],
+		"options": {
+			"channel": "",
+			"reason": ""
+		}
+	},
+	"unmute": {
+		"category": "moderation",
+		"result": "انتهى تقييد نور",
+		"tip": "اختر العضو لإلغاء المهلة والسماح له بالمشاركة قبل انتهاء مدتها.",
+		"permissions": ["ModerateMembers"],
+		"required": ["user"],
+		"options": {
+			"user": "@Noor",
+			"reason": ""
+		}
+	},
+	"user-info": {
+		"category": "info",
+		"result": "نور · معلومات العضوية",
+		"tip": "حدد عضواً لمراجعة بياناته في السيرفر أو اترك الخانة فارغة لمعلوماتك.",
+		"options": {
+			"user": ""
+		}
+	},
+	"verify": {
+		"category": "settings",
+		"result": "لوحة التحقق من الأعضاء",
+		"tip": "اختر إعداد التحقق أو تعديل اللوحة الحالية أو تعطيلها.",
+		"permissions": ["ManageGuild"]
+	},
+	"verify setup": {
+		"category": "settings",
+		"result": "لوحة التحقق · اضغط للتحقق",
+		"tip": "حدد قناة اللوحة ورتبة العضو بعد التحقق ثم راجع صلاحيات البوت.",
+		"permissions": ["ManageGuild"]
+	},
+	"verify edit": {
+		"category": "settings",
+		"result": "تعديل لوحة التحقق",
+		"tip": "حدّث إعدادات اللوحة الموجودة وراجع الرتبة التي يحصل عليها العضو.",
+		"permissions": ["ManageGuild"]
+	},
+	"verify disable": {
+		"category": "settings",
+		"result": "توقف التحقق من الأعضاء",
+		"tip": "راجع طريقة دخول الأعضاء الجدد قبل إيقاف نظام التحقق.",
+		"permissions": ["ManageGuild"]
+	},
+	"voice-stats": {
+		"category": "settings",
+		"result": "قنوات الإحصائيات · ١٢٨٠ عضواً",
+		"tip": "اختر إعداد قنوات صوتية تتغير أسماؤها مع أعداد الأعضاء والبوتات.",
+		"permissions": ["ManageGuild"]
+	},
+	"warn": {
+		"category": "moderation",
+		"result": "سجل التحذيرات",
+		"tip": "اختر تسجيل مخالفة أو عرض سجل عضو أو إدارة العقوبات المرتبطة بالتحذيرات.",
+		"permissions": ["ModerateMembers"]
+	},
+	"warn create": {
+		"category": "moderation",
+		"result": "تحذير لنور · تكرار الرسائل",
+		"tip": "حدد العضو واكتب سبباً واضحاً ليظهر في سجل تحذيراته.",
+		"permissions": ["ModerateMembers"],
+		"required": ["user", "reason"],
+		"options": {
+			"user": "@Noor",
+			"reason": "تكرار الرسائل"
+		}
+	},
+	"warn punishments": {
+		"category": "moderation",
+		"result": "العقوبات حسب عدد التحذيرات",
+		"tip": "اختر حدود التحذيرات والإجراء المقابل لكل حد وراجعه قبل الحفظ.",
+		"permissions": ["ManageGuild", "ModerateMembers"]
+	},
+	"warn list": {
+		"category": "moderation",
+		"result": "سجل نور · تحذيران",
+		"tip": "حدد العضو لمراجعة تحذيراته والعثور على معرّف التحذير المطلوب.",
+		"permissions": ["ModerateMembers"],
+		"options": {
+			"user": "@Noor"
+		}
+	},
+	"warn info": {
+		"category": "moderation",
+		"result": "التحذير المحدد · تكرار الرسائل",
+		"tip": "اختر العضو ثم ابدأ كتابة معرّف التحذير لاختياره من الاقتراحات.",
+		"permissions": ["ModerateMembers"],
+		"required": ["user", "warn-id"],
+		"options": {
+			"user": "@Noor",
+			"warn-id": "W12"
+		}
+	},
+	"warn edit": {
+		"category": "moderation",
+		"result": "تحديث سبب التحذير",
+		"tip": "حدد العضو والتحذير من القائمة ثم اكتب السبب المصحح.",
+		"permissions": ["ModerateMembers"],
+		"required": ["user", "warn-id", "reason"],
+		"options": {
+			"user": "@Noor",
+			"warn-id": "W12",
+			"reason": "تكرار الرسائل"
+		}
+	},
+	"warn remove": {
+		"category": "moderation",
+		"result": "أُزيل تحذير واحد",
+		"tip": "اختر العضو ومعرّف التحذير الذي تريد إزالته من سجله.",
+		"permissions": ["ModerateMembers"],
+		"required": ["user", "warn-id"],
+		"options": {
+			"user": "@Noor",
+			"warn-id": "W12"
+		}
+	},
+	"warn clear": {
+		"category": "moderation",
+		"result": "مسح جميع تحذيرات نور",
+		"tip": "راجع اسم العضو جيداً. يشمل المسح كل تحذيراته في السيرفر.",
+		"permissions": ["ModerateMembers"],
+		"required": ["user"],
+		"options": {
+			"user": "@Noor"
+		}
+	},
+	"welcome": {
+		"category": "settings",
+		"result": "ترحيب الأعضاء والمغادرة",
+		"tip": "اختر إعداد الرسالة أو تغيير صورة الخلفية أو معاينة الترحيب.",
+		"permissions": ["ManageGuild"]
+	},
+	"welcome setup": {
+		"category": "settings",
+		"result": "أهلاً بك يا نور في Eclipse",
+		"tip": "حدد القناة التي تستقبل الأعضاء ثم اكتب نص الترحيب.",
+		"permissions": ["ManageGuild"]
+	},
+	"welcome background": {
+		"category": "settings",
+		"result": "خلفية الترحيب · سماء ليلية",
+		"tip": "ارفع صورة واضحة لتستخدم خلفية في بطاقة الترحيب بالسيرفر.",
+		"permissions": ["ManageGuild"],
+		"required": ["image"],
+		"options": {
+			"image": "night.png"
+		}
+	},
+	"welcome goodbye": {
+		"category": "settings",
+		"result": "إلى اللقاء يا نور",
+		"tip": "اختر قناة المغادرة واضبط الرسالة التي تظهر عند خروج عضو.",
+		"permissions": ["ManageGuild"]
+	},
+	"welcome test": {
+		"category": "settings",
+		"result": "معاينة الترحيب · أهلاً بفريقنا",
+		"tip": "جرّب رسالة الترحيب الحالية وتأكد من ظهور الاسم والخلفية كما تريد.",
+		"permissions": ["ManageGuild"]
+	},
+	"withdraw": {
+		"category": "economy",
+		"result": "سحبت ١٠٠ عملة إلى المحفظة",
+		"tip": "حدد مبلغاً من البنك أو اكتب all لسحب كل الرصيد إلى المحفظة.",
+		"options": {
+			"amount": "100"
+		}
+	},
+	"work": {
+		"category": "economy",
+		"result": "مكافأة العمل · ١٢٠ عملة",
+		"tip": "ابدأ جولة عمل داخل اللعبة لتحصل على مكافأة عندما يكون الأمر متاحاً."
+	}
+}
