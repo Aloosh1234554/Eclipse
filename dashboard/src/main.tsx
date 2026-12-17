@@ -10,7 +10,6 @@ import { createQueryClient } from "@/lib/queryClient";
 import { router } from "@/routes";
 import "@/i18n";
 import "@/index.css";
-import "@/eclipse.css";
 
 applyStoredPreferences();
 void greetTheConsole();

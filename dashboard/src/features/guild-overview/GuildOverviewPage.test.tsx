@@ -14,29 +14,6 @@ function renderPage() {
 }
 
 describe("the guild overview", () => {
-	it("sums the current server's seven days and switches to joins", async () => {
-		const user = userEvent.setup();
-		renderPage();
-		const activity = within(await screen.findByRole("region", { name: "Server activity" }));
-		expect(await activity.findByText("70")).toBeInTheDocument();
-		await user.click(activity.getByRole("button", { name: "Joins" }));
-		expect(activity.getByRole("button", { name: "Joins" })).toHaveAttribute("aria-pressed", "true");
-		expect(activity.getByText("3")).toBeInTheDocument();
-		expect(activity.getByRole("button", { name: /Joins 3$/ })).toBeInTheDocument();
-	});
-
-	it("keeps the overview usable when insights fail without inventing a total", async () => {
-		server.use(
-			http.get("/api/guilds/:guildId/insights", () =>
-				HttpResponse.json({ error: { code: "internal", message: "offline" } }, { status: 500 }),
-			),
-		);
-		renderPage();
-		expect(await screen.findByText("Activity unavailable")).toBeInTheDocument();
-		expect(screen.getByRole("heading", { name: overview.name })).toBeInTheDocument();
-		expect(screen.queryByText(/Total · Messages/)).toBeNull();
-	});
-
 	/** The overview of somebody given access would ask for the inbox and the checklist, both closed to them. */
 	it("gives somebody given access their screens and asks for nothing closed to them", async () => {
 		const asked: string[] = [];

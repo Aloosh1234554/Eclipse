@@ -6,8 +6,8 @@ import { GuildSwitcher } from "@/app/layout/GuildSwitcher";
 import { SidebarLink } from "@/app/layout/SidebarLink";
 import { SidebarSection } from "@/app/layout/SidebarSection";
 import { GROUP_HEADING, ICON_SLOT, ROW } from "@/app/layout/sidebarStyles";
+import { BotMark } from "@/components/brand/BotMark";
 import { FlagIcon } from "@/components/brand/FlagIcon";
-import { Orbit } from "@/components/eclipse/Orbit";
 import { Warning } from "@/components/form";
 import { Avatar, Tooltip } from "@/components/primitives";
 import { navigationFor, type NavAudience } from "@/config/navigation";
@@ -52,9 +52,6 @@ export function Sidebar({
 	const active: Locale = isLocale(i18n.resolvedLanguage) ? i18n.resolvedLanguage : "en";
 	const featuresOff = useFeaturesOff();
 	const signOut = useSignOut();
-	const groups = navigationFor({ guild, isOwner, mayGrant, featuresOff });
-	// Inside a server put its navigation first. Leave global destinations accessible below it.
-	if (guild !== undefined) groups.sort((a, b) => Number(b.guildId === guild.id) - Number(a.guildId === guild.id));
 	const label = (extra = ""): string => cn(expanded ? "" : "sr-only lg:not-sr-only", extra);
 
 	return (
@@ -66,32 +63,37 @@ export function Sidebar({
 			className={cnSidebar(expanded)}
 			data-testid={expanded ? "sidebar-drawer" : "sidebar"}
 		>
-			<Link to="/guilds" className="ec-logo ec-rail-brand" dir="ltr">
-				<Orbit />
-				<span className={label("truncate")}>{bot?.name ?? BUILT_IN_BOT_NAME}</span>
+			<Link to="/guilds" className={cn(ROW, "mb-4")}>
+				{/* Boxed to 18px like every other row icon, so the wordmark starts on the label column too. */}
+				<span aria-hidden="true" className={ICON_SLOT}>
+					<BotMark src={bot?.avatarUrl ?? "/icon-192.png"} name={bot?.name ?? null} size={22} />
+				</span>
+				<span className={label("font-display truncate text-[0.9375rem] font-semibold")}>
+					{bot?.name ?? BUILT_IN_BOT_NAME}
+				</span>
 			</Link>
-			{guild !== undefined && (
-				<div className="ec-switcher">
-					<GuildSwitcher guild={guild} guilds={guilds} expanded={expanded} />
-				</div>
-			)}
+
 			{onSearch !== undefined && <SearchRow onSearch={onSearch} expanded={expanded} label={label} />}
 
-			{groups.map((group, index) => {
+			{navigationFor({ guild, isOwner, mayGrant, featuresOff }).map((group, index) => {
 				const heading = group.headingKey === undefined ? group.heading : t(group.headingKey);
 
 				return (
-					<div key={heading ?? "global"} className={index > 0 ? "ec-divider mt-4" : "ec-first"}>
-						{heading !== undefined && !(guild !== undefined && group.guildId === guild.id) && (
+					<div key={heading ?? "global"} className={index > 0 ? "mt-4" : undefined}>
+						{heading !== undefined && (
 							<>
 								{/* At the icon-only width the rule carries the grouping, where there is no room for the words. */}
 								<hr className="border-border mx-2 mb-2 lg:hidden" />
-								<p
-									aria-hidden="true"
-									className={cn(GROUP_HEADING, "truncate px-2 pb-1", expanded ? "" : "hidden lg:block")}
-								>
-									{heading}
-								</p>
+								{guild !== undefined && group.guildId === guild.id ? (
+									<GuildSwitcher guild={guild} guilds={guilds} expanded={expanded} />
+								) : (
+									<p
+										aria-hidden="true"
+										className={cn(GROUP_HEADING, "truncate px-2 pb-1", expanded ? "" : "hidden lg:block")}
+									>
+										{heading}
+									</p>
+								)}
 							</>
 						)}
 						<ul className="flex flex-col gap-1" {...(heading === undefined ? {} : { "aria-label": heading })}>

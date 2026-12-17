@@ -1,8 +1,8 @@
 import { Palette } from "lucide-react";
 import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, NavLink, Outlet, useLocation } from "react-router";
-import { Orbit, ThemeChooser } from "@/components/eclipse/Orbit";
+import { Link, NavLink, Outlet } from "react-router";
+import { BotMark } from "@/components/brand/BotMark";
 import { LanguageSelect } from "@/components/form/LanguageSelect";
 import { Skeleton, Tooltip } from "@/components/primitives";
 import { INLINE_TARGET } from "@/components/primitives/targetStyles";
@@ -22,30 +22,26 @@ export function SiteShell({ column = false }: { column?: boolean }): React.JSX.E
 	const look = useBotLook();
 	const site = useSite();
 	const name = look.name;
-	const onHome = useLocation().pathname === "/";
 
 	return (
-		<div className={cn("ec-site flex min-h-dvh flex-col", onHome && "ec-home")}>
-			<header className="ec-header mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4 sm:px-6">
-				<Link to="/" aria-label={t("site.home")} dir="ltr" className={cn(INLINE_TARGET, "ec-logo")}>
-					<Orbit />
+		<div className="flex min-h-dvh flex-col">
+			<header className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4 sm:px-6">
+				<Link
+					to="/"
+					aria-label={t("site.home")}
+					className={cn(INLINE_TARGET, "font-display mr-auto min-w-0 gap-2 text-lg font-bold tracking-tight")}
+				>
+					<BotMark src={look.avatarUrl} name={name} size={28} className="rounded-field shrink-0" />
 					<span className="truncate">{name}</span>
 				</Link>
 
 				{/* Under the name and the sign-in until there is room, so neither is pushed off the screen. */}
-				<div className="ec-site-nav order-last flex w-full items-center gap-2 md:order-none md:w-auto md:gap-6">
-					<nav aria-label={t("site.nav")} className="flex gap-1 sm:gap-2">
-						{onHome && (
-							<a href="#landing-features" className={NAV_LINK}>
-								{t("overview.features")}
-							</a>
-						)}
+				<div className="order-last flex w-full items-center gap-2 md:order-none md:w-auto md:gap-6">
+					<nav aria-label={t("site.nav")} className="mr-auto flex gap-1 sm:gap-2">
 						<SiteLink to="/docs">{t("site.docs")}</SiteLink>
-						<SiteLink to="/status">{t("nav.status")}</SiteLink>
 					</nav>
 					<div className="flex items-center gap-2">
 						{/* A narrow phone has room for one control, and Appearance holds the language too. */}
-						<ThemeChooser />
 						<LanguageSelect className="hidden sm:inline-flex" />
 						<AppearanceLink />
 					</div>

@@ -42,7 +42,7 @@ export function GuildCard({
 				href={inviteUrl(clientId, guild.id)}
 				target="_blank"
 				rel="noreferrer"
-				className={cardClass("compact", CARD_ROW, "ec-guild-link hover:border-primary group")}
+				className={cardClass("compact", CARD_ROW, "hover:border-primary group")}
 			>
 				{body}
 				<span className="text-accent flex shrink-0 items-center gap-2 text-sm font-medium">
