@@ -7,6 +7,8 @@ import { featureLook } from "@/config/features";
 import { type CommandPlace } from "@/features/commands/commands.utils";
 import { CommandExample } from "@/features/commands/components/CommandExample";
 import { CommandSwitch } from "@/features/commands/components/CommandSwitch";
+import { type OwnerGuide } from "@/features/commands/example";
+import ownerExamples from "@/features/commands/ownerExamples.ar.json";
 import { permissionLabel } from "@/features/commands/permissions.labels";
 import { cn } from "@/lib/cn";
 
@@ -23,7 +25,10 @@ export function CommandCard({
 	availability?: CommandAvailability;
 	onToggle?: (on: boolean) => void;
 }): React.JSX.Element {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
+	const ownerGuide: OwnerGuide | undefined =
+		command.ownerOnly && i18n.resolvedLanguage === "ar" ? ownerExamples : undefined;
+	const ownerEntry = ownerGuide?.[command.name];
 	const { icon: Icon, tint } = featureLook(command.category);
 
 	const off = availability === "off-here" || availability === "off-everywhere";
@@ -60,7 +65,7 @@ export function CommandCard({
 						{command.nsfw && <Badge tone="warning">{t("commands.nsfw")}</Badge>}
 					</div>
 
-					<p className="text-muted-foreground mt-1 text-sm">{command.description}</p>
+					<p className="text-muted-foreground mt-1 text-sm">{ownerEntry?.description ?? command.description}</p>
 				</div>
 
 				{availability !== undefined && onToggle !== undefined && (
@@ -83,7 +88,7 @@ export function CommandCard({
 			</div>
 
 			<div className="flex flex-wrap items-center gap-3">
-				<CommandExample name={command.name} prefix={prefix} live={command} />
+				<CommandExample name={command.name} prefix={prefix} live={command} ownerGuide={ownerGuide} />
 				{command.permissions.length > 0 && (
 					<p className="text-muted-foreground flex items-center gap-2 text-xs">
 						<Shield size={12} aria-hidden="true" className="shrink-0" />
@@ -100,8 +105,15 @@ export function CommandCard({
 							<code dir="ltr" className="font-mono text-xs">
 								/{command.name} {subcommand.name}
 							</code>
-							<span className="text-muted-foreground min-w-0 basis-40 grow text-xs">{subcommand.description}</span>
-							<CommandExample name={command.name + " " + subcommand.name} prefix={prefix} live={command} />
+							<span className="text-muted-foreground min-w-0 basis-40 grow text-xs">
+								{ownerGuide?.[command.name + " " + subcommand.name]?.description ?? subcommand.description}
+							</span>
+							<CommandExample
+								name={command.name + " " + subcommand.name}
+								prefix={prefix}
+								live={command}
+								ownerGuide={ownerGuide}
+							/>
 						</li>
 					))}
 				</DividedList>
@@ -110,7 +122,10 @@ export function CommandCard({
 			{command.options.length > 0 && (
 				<ul className="flex flex-wrap gap-2">
 					{command.options.map((option) => (
-						<Tooltip key={option.name} label={`${option.description} (${option.type})`}>
+						<Tooltip
+							key={option.name}
+							label={`${ownerEntry?.help?.[option.name] ?? option.description} (${option.type})`}
+						>
 							<li
 								tabIndex={0}
 								className={cn(

@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/primitives";
 import { categoryLabel } from "@/features/commands/categories.labels";
-import { type Example, exampleFor, exampleLanguage, guideKeys } from "@/features/commands/example";
+import { type Example, exampleFor, exampleLanguage, guideKeys, type OwnerGuide } from "@/features/commands/example";
 import { renderExample } from "@/features/commands/exampleImage";
 import { permissionLabel } from "@/features/commands/permissions.labels";
 import { useFeaturesOff } from "@/features/site/useFeaturesOff";
@@ -16,6 +16,7 @@ interface Props {
 	name: string;
 	prefix: string;
 	live?: CommandSummary;
+	ownerGuide?: OwnerGuide | undefined;
 	coverCard?: boolean;
 }
 
@@ -43,7 +44,13 @@ export function CommandExample(props: Props): React.JSX.Element {
 	);
 }
 
-function ExampleDialog({ name, prefix, live, dismiss }: Props & { dismiss: () => void }): React.JSX.Element {
+function ExampleDialog({
+	name,
+	prefix,
+	live,
+	ownerGuide,
+	dismiss,
+}: Props & { dismiss: () => void }): React.JSX.Element {
 	const { t, i18n } = useTranslation();
 	const ref = useRef<HTMLDialogElement>(null);
 	const title = useId();
@@ -70,7 +77,7 @@ function ExampleDialog({ name, prefix, live, dismiss }: Props & { dismiss: () =>
 				<Button onClick={dismiss}>{labels.close}</Button>
 			</div>
 		);
-	const example = exampleFor(active, i18n.resolvedLanguage, live);
+	const example = exampleFor(active, i18n.resolvedLanguage, live, ownerGuide);
 	const aliases = ECLIPSE_ALIASES[active] ?? [];
 	return (
 		<dialog

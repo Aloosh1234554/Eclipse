@@ -28,6 +28,15 @@ interface Illustration {
 	required?: string[];
 	options?: Texts;
 }
+export type OwnerGuide = Readonly<
+	Record<
+		string,
+		Pick<Illustration, "tip" | "result" | "options"> & {
+			description: string;
+			help?: Texts;
+		}
+	>
+>;
 const examples: Readonly<Record<string, Illustration>> = data;
 export const guideKeys = Object.keys(ar).filter((key) => !key.startsWith("menu:") && !key.includes(" --"));
 export function categoryOf(key: string): string {
@@ -36,12 +45,14 @@ export function categoryOf(key: string): string {
 
 // The public catalogue contains no owner commands. A private command can only be
 // illustrated from the summary already returned to its authorised viewer.
-export function exampleFor(key: string, language: string | undefined, live?: CommandSummary) {
+export function exampleFor(key: string, language: string | undefined, live?: CommandSummary, ownerGuide?: OwnerGuide) {
 	const { descriptions, arabic, labels } = exampleLanguage(language);
 	const entry = examples[key];
 	const sub = live?.subcommands.find((s) => key === live.name + " " + s.name);
-	const selected = sub ?? live;
-	const description = descriptions[key] ?? selected?.description ?? key;
+	const selected = sub ?? (key === live?.name ? live : undefined);
+	const privateEntry = arabic && live?.ownerOnly && selected ? ownerGuide?.[key] : undefined;
+	const illustration = privateEntry ?? entry;
+	const description = privateEntry?.description ?? descriptions[key] ?? selected?.description ?? key;
 	const options =
 		selected && selected.options.length > 0
 			? selected.options
@@ -51,8 +62,8 @@ export function exampleFor(key: string, language: string | undefined, live?: Com
 					required: entry?.required?.includes(name) ?? false,
 				}));
 	const fields = options.map(({ name, description: help, required }) => {
-		const text = descriptions[`${key} --${name}`] ?? help;
-		const sample = entry?.options?.[name] ?? "";
+		const text = privateEntry?.help?.[name] ?? descriptions[`${key} --${name}`] ?? help;
+		const sample = illustration?.options?.[name] ?? "";
 		return { name, help: text, required, sample: arabic || !/[\u0600-\u06ff]/.test(sample) ? sample : "" };
 	});
 	return {
@@ -63,8 +74,8 @@ export function exampleFor(key: string, language: string | undefined, live?: Com
 		arabic,
 		category: live?.category ?? categoryOf(key),
 		permissions: entry?.permissions ?? live?.permissions ?? [],
-		result: arabic && entry ? entry.result : description,
-		tip: arabic && entry ? entry.tip : description,
+		result: arabic && illustration ? illustration.result : description,
+		tip: arabic && illustration ? illustration.tip : description,
 	};
 }
 export type Example = ReturnType<typeof exampleFor>;
