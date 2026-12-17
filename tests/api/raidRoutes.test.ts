@@ -55,7 +55,7 @@ describe("the raid protection routes", () => {
 		const response = await send("PATCH", { enabled: true });
 
 		expect(response.status).toBe(400);
-		expect(JSON.stringify(await response.json())).toContain("minimum account age or an alert channel");
+		expect(JSON.stringify(await response.json())).toContain("الحد الأدنى لعمر الحساب أو اختر قناة التنبيهات");
 		expect(saveRaidSettings).not.toHaveBeenCalled();
 		expect(recordAudit).not.toHaveBeenCalled();
 	});

@@ -23,7 +23,7 @@ export default recordsSettings(
 				permissions?.has(PermissionFlagsBits.ManageGuild) !== true ||
 				!permissions.has(PermissionFlagsBits.ModerateMembers)
 			) {
-				throw new UserFacingError("تحتاجين إلى إدارة السيرفر وأعضاء معتدلون لتغيير حماية الغارات.");
+				throw new UserFacingError("تحتاج إلى صلاحيتي إدارة السيرفر والإشراف على الأعضاء لتعديل الحماية من الرايد.");
 			}
 
 			const ownerId = interaction.user.id;
@@ -39,7 +39,7 @@ export default recordsSettings(
 						fields: [
 							{
 								id: "age",
-								label: "طول مثل 30م، 12ه أو 7د؛ 0 بالنسبة للخارج",
+								label: "اكتب 30m أو 12h أو 7d أو 0 لإيقاف التقييد",
 								value:
 									current.minAccountAgeMinutes === 0 ? "0" : formatDuration(current.minAccountAgeMinutes * MINUTE_MS),
 								maxLength: 20,
@@ -56,17 +56,17 @@ export default recordsSettings(
 						id: RAID_PANEL_ID,
 						action: "save-spike",
 						args: [ownerId],
-						title: "إنذارات",
+						title: "تنبيهات الانضمام الجماعي",
 						fields: [
 							{
 								id: "joins",
-								label: `المفاصل، من ${String(RAID_LIMITS.minSpikeJoins)} إلى ${String(RAID_LIMITS.maxSpikeJoins)}`,
+								label: `عدد المنضمين، من ${String(RAID_LIMITS.minSpikeJoins)} إلى ${String(RAID_LIMITS.maxSpikeJoins)}`,
 								value: String(current.spikeJoins),
 								maxLength: 3,
 							},
 							{
 								id: "minutes",
-								label: `خلال دقائق، من ${String(RAID_LIMITS.minSpikeMinutes)} إلى ${String(RAID_LIMITS.maxSpikeMinutes)}`,
+								label: `المدة بالدقائق، من ${String(RAID_LIMITS.minSpikeMinutes)} إلى ${String(RAID_LIMITS.maxSpikeMinutes)}`,
 								value: String(current.spikeMinutes),
 								maxLength: 2,
 							},
@@ -83,11 +83,11 @@ export default recordsSettings(
 				const minAccountAgeMinutes = ageFromText(interaction.fields.getTextInputValue("age"));
 				if (minAccountAgeMinutes === null) {
 					throw new UserFacingError(
-						"إعطاء طول في دقائق كاملة، مثل `30m`, `12h` أو `7d`، حتى `28d`، (ديسكورد) أطول وقت. `0` لا يمنع أحد.",
+						"اكتب مدة بالدقائق الكاملة مثل `30m` أو `12h` أو `7d`. الحد الأقصى `28d`. استخدم `0` لإيقاف التقييد.",
 					);
 				}
 				patch = { minAccountAgeMinutes };
-				note = minAccountAgeMinutes === 0 ? "لا أحد يُحتجز الآن." : "يتم حفظ الحد الأدنى من عمر الحساب.";
+				note = minAccountAgeMinutes === 0 ? "توقّف تقييد الحسابات الجديدة." : "حُفظ الحد الأدنى لعمر الحساب.";
 			} else if (interaction.isModalSubmit() && context.action === "save-spike") {
 				const spikeJoins = wholeNumber(
 					interaction.fields.getTextInputValue("joins"),
@@ -101,22 +101,22 @@ export default recordsSettings(
 				);
 				if (spikeJoins === null || spikeMinutes === null) {
 					throw new UserFacingError(
-						`إعطاء من ${String(RAID_LIMITS.minSpikeJoins)} إلى ${String(RAID_LIMITS.maxSpikeJoins)} المفاصل داخل ${String(RAID_LIMITS.minSpikeMinutes)} إلى ${String(RAID_LIMITS.maxSpikeMinutes)} دقائق.`,
+						`اختر من ${String(RAID_LIMITS.minSpikeJoins)} إلى ${String(RAID_LIMITS.maxSpikeJoins)} انضمامًا خلال مدة من ${String(RAID_LIMITS.minSpikeMinutes)} إلى ${String(RAID_LIMITS.maxSpikeMinutes)} دقائق.`,
 					);
 				}
 				patch = { spikeJoins, spikeMinutes };
-				note = "The spike alert is saved.";
+				note = "حُفظت إعدادات تنبيه الانضمام الجماعي.";
 			} else if (interaction.isChannelSelectMenu() && context.action === "channel") {
 				const alertChannelId = interaction.values.length === 0 ? null : await pickedChannelId(interaction, guild);
 				patch = { alertChannelId };
-				note = alertChannelId === null ? "إنذارات غير موثوقة." : `سيتم نشر تحذيرات في <#${alertChannelId}>.`;
+				note = alertChannelId === null ? "أوقفت تنبيهات الرايد." : `حُفظت قناة التنبيهات <#${alertChannelId}>.`;
 			} else if (interaction.isRoleSelectMenu() && context.action === "role") {
 				const pingRoleId = interaction.values[0] ?? null;
 				patch = { pingRoleId };
-				note = pingRoleId === null ? "لا أحد يُصاب بالعصا الآن." : `ستصدر النبض <@&${pingRoleId}>.`;
+				note = pingRoleId === null ? "لن يشير التنبيه إلى أي رتبة." : `سيشير التنبيه إلى <@&${pingRoleId}>.`;
 			} else if (interaction.isButton() && context.action === "toggle") {
 				patch = { enabled: !current.enabled };
-				note = current.enabled ? "حماية الغارات مغلقة." : "حماية الغارات تعمل.";
+				note = current.enabled ? "توقفت الحماية من الرايد." : "فُعّلت الحماية من الرايد.";
 			} else {
 				return;
 			}

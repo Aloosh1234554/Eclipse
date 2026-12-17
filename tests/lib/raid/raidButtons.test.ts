@@ -52,10 +52,10 @@ beforeEach(() => {
 
 describe("the raid protection panel", () => {
 	it("cannot be turned on with nothing to do, and says when a hold cannot happen", () => {
-		expect(buttonsOf(raidPanel(CURRENT, OWNER)).find((button) => button.label === "Turn on")?.disabled).toBe(true);
+		expect(buttonsOf(raidPanel(CURRENT, OWNER)).find((button) => button.label === "تفعيل")?.disabled).toBe(true);
 
 		const unable = raidPanel({ ...CURRENT, minAccountAgeMinutes: 10080, canHold: false }, OWNER);
-		expect(buttonsOf(unable).find((button) => button.label === "Turn on")?.disabled).toBe(false);
+		expect(buttonsOf(unable).find((button) => button.label === "تفعيل")?.disabled).toBe(false);
 		expect(textOf(unable)).toContain("Moderate Members");
 		expect(unable.allowedMentions).toEqual({ parse: [] });
 	});

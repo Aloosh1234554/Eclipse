@@ -69,7 +69,9 @@ export function GuildPickerPage(): React.JSX.Element {
 
 	return (
 		<>
-			<PageHeader title={t("guilds.title")} subtitle={t("guilds.subtitle")} />
+			<div className="ec-picker-banner">
+				<PageHeader title={t("guilds.title")} subtitle={t("guilds.subtitle")} />
+			</div>
 			{notice === OWNER_ONLY_NOTICE && <Warning>{t("guilds.ownerOnly")}</Warning>}
 			{notice === GUILD_REFUSED_NOTICE && <Warning>{t("guilds.guildRefused", manage)}</Warning>}
 

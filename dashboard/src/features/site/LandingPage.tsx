@@ -4,11 +4,13 @@ import { commandIsOff, DEFAULT_PREFIX, inviteUrl } from "@testify/shared";
 import { useMemo } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
-import { Button, Card, CARD_HEADING, SectionHeading, Skeleton } from "@/components/primitives";
+import { DiscordGlyph } from "@/components/eclipse/Orbit";
+import { Button, Card, CARD_HEADING, Skeleton } from "@/components/primitives";
 import { featureLook } from "@/config/features";
 import { useBot } from "@/features/auth/useBot";
 import { useMe } from "@/features/auth/useMe";
 import { Composer } from "@/features/site/components/Composer";
+import { ConsolePreview } from "@/features/site/components/ConsolePreview";
 import { FEATURES } from "@/features/site/landing.content";
 import { useFeaturesOff } from "@/features/site/useFeaturesOff";
 import { useSite } from "@/features/site/useSite";
@@ -53,40 +55,37 @@ export function LandingPage(): React.JSX.Element {
 	const erased = typeof state === "object" && state !== null && "erased" in state && state.erased === true;
 
 	return (
-		<div className="mx-auto flex w-full max-w-6xl flex-col px-4 sm:px-6">
-			<section
-				aria-labelledby="landing-title"
-				className="grid items-center gap-6 py-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:py-20 [&>*]:min-w-0"
-			>
-				<div className="flex flex-col gap-6">
+		<div className="ec-front">
+			<section className="ec-hero" aria-labelledby="landing-title">
+				<div className="ec-intro">
 					{erased && (
 						<p role="status" className="bg-card border-border rounded-card border px-4 py-3 text-sm">
 							{t("account.erased")}
 						</p>
 					)}
-					<div className="eclipse-lockup">
-						<img src="/icon-192.png" width="58" height="58" alt="" />
-						<div>
-							<strong dir="ltr">ECLIPSE</strong>
-							<SectionHeading>{t("landing.eyebrow")}</SectionHeading>
-						</div>
-					</div>
-					<h1
-						id="landing-title"
-						className="font-display text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl"
-					>
-						{t("landing.title")}
+					<h1 id="landing-title">
+						{i18n.resolvedLanguage === "ar" ? (
+							<>
+								حماية سيرفرك، <em>ببساطة.</em>
+							</>
+						) : i18n.resolvedLanguage === "en" ? (
+							<>
+								Your server, <em>protected.</em>
+							</>
+						) : (
+							t("landing.title")
+						)}
 					</h1>
-					<p className="text-muted-foreground max-w-xl text-lg text-pretty">{t("landing.lede")}</p>
-
+					<p className="ec-lede">{t("landing.lede")}</p>
 					{site.isPending ? (
 						<Skeleton className="h-11 w-48" />
 					) : site.data?.dashboard === true ? (
 						<SignedInAware invite={invite} name={name} />
 					) : (
-						<div className="flex flex-wrap gap-3">
+						<div className="ec-actions">
 							{invite !== null && (
 								<a href={invite} className={PRIMARY_LINK}>
+									<DiscordGlyph />
 									{t("landing.invite")}
 								</a>
 							)}
@@ -97,47 +96,51 @@ export function LandingPage(): React.JSX.Element {
 					)}
 				</div>
 
-				<Composer palette={palette} featuresOff={featuresOff} prefix={site.data?.defaultPrefix ?? DEFAULT_PREFIX} />
+				<ConsolePreview />
 			</section>
+			<div className="ec-content">
+				<section aria-labelledby="landing-features" className="ec-feature-list flex flex-col gap-6 py-10">
+					<h2 id="landing-features" className={cn(SECTION_TITLE, "ec-feature-heading")}>
+						{t("landing.featuresTitle")}
+					</h2>
+					<ul className="grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3 [&>li]:min-w-0">
+						{features.map((feature) => {
+							const look = featureLook(feature.look);
+							const Icon = look.icon;
+							return (
+								<li key={feature.look}>
+									<Card className="flex h-full flex-col gap-3">
+										<span className="rounded-field bg-muted flex size-10 items-center justify-center">
+											<Icon size={20} aria-hidden="true" className={look.tint} />
+										</span>
+										<h3 className={CARD_HEADING}>{t(feature.titleKey)}</h3>
+										<p className="text-muted-foreground text-sm">{t(feature.bodyKey)}</p>
+									</Card>
+								</li>
+							);
+						})}
+					</ul>
+				</section>
 
-			<section aria-labelledby="landing-features" className="flex flex-col gap-6 py-10">
-				<h2 id="landing-features" className={SECTION_TITLE}>
-					{t("landing.featuresTitle")}
-				</h2>
-				<ul className="grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3 [&>li]:min-w-0">
-					{features.map((feature) => {
-						const look = featureLook(feature.look);
-						const Icon = look.icon;
-						return (
-							<li key={feature.look}>
-								<Card className="flex h-full flex-col gap-3">
-									<span className="rounded-field bg-muted flex size-10 items-center justify-center">
-										<Icon size={20} aria-hidden="true" className={look.tint} />
-									</span>
-									<h3 className={CARD_HEADING}>{t(feature.titleKey)}</h3>
-									<p className="text-muted-foreground text-sm">{t(feature.bodyKey)}</p>
-								</Card>
-							</li>
-						);
-					})}
-				</ul>
-			</section>
-
-			<section className="border-border flex flex-wrap items-center justify-between gap-5 border-t pt-10">
-				<div className="flex flex-col gap-2">
-					<h2 className={SECTION_TITLE}>{t("help.commandsTitle")}</h2>
-					<div className="flex flex-wrap gap-2" dir="ltr">
-						{["/help", `${site.data?.defaultPrefix ?? DEFAULT_PREFIX}مساعدة`, "/server-info"].map((example) => (
-							<code key={example} className="bg-muted text-foreground rounded-chip px-3 py-1.5 text-sm">
-								{example}
-							</code>
-						))}
+				<section className="ec-composer-section">
+					<div className="flex flex-col gap-5">
+						<div className="flex flex-col gap-2">
+							<h2 className={SECTION_TITLE}>{t("help.commandsTitle")}</h2>
+							<div className="flex flex-wrap gap-2" dir="ltr">
+								{["/help", `${site.data?.defaultPrefix ?? DEFAULT_PREFIX}مساعدة`, "/server-info"].map((example) => (
+									<code key={example} className="bg-muted text-foreground rounded-chip px-3 py-1.5 text-sm">
+										{example}
+									</code>
+								))}
+							</div>
+						</div>
+						<Link to="/docs" className={cn(PRIMARY_LINK, "w-fit")}>
+							{t("help.browseCommands")}
+						</Link>
 					</div>
-				</div>
-				<Link to="/docs" className={PRIMARY_LINK}>
-					{t("help.browseCommands")}
-				</Link>
-			</section>
+					<Composer palette={palette} featuresOff={featuresOff} prefix={site.data?.defaultPrefix ?? DEFAULT_PREFIX} />
+				</section>
+			</div>
 		</div>
 	);
 }
@@ -149,16 +152,17 @@ function SignedInAware({ invite, name }: { invite: string | null; name: string }
 
 	return (
 		<div className="flex flex-col gap-3">
-			<div className="flex flex-wrap gap-3">
+			<div className="ec-actions">
 				{/* Until the session answers neither button is right, so the place is held rather than guessed. */}
 				{me.isPending ? (
 					<Skeleton className="h-11 w-48" />
 				) : signedIn ? (
-					<Link to="/guilds" className={PRIMARY_LINK}>
+					<Link to="/guilds" className={SECONDARY}>
 						{t("site.openDashboard")}
 					</Link>
 				) : (
 					<Button
+						className="ec-login"
 						onClick={() => {
 							hardRedirect(`/api/auth/login?returnTo=${encodeURIComponent("/guilds")}`);
 						}}
@@ -167,7 +171,8 @@ function SignedInAware({ invite, name }: { invite: string | null; name: string }
 					</Button>
 				)}
 				{invite !== null && (
-					<a href={invite} className={SECONDARY}>
+					<a href={invite} className={PRIMARY_LINK}>
+						<DiscordGlyph />
 						{t("landing.invite")}
 					</a>
 				)}

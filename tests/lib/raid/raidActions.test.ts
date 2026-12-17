@@ -80,18 +80,20 @@ describe("applyRaidSettings", () => {
 
 	it("refuses to turn on with nothing to do", async () => {
 		await expect(applyRaidSettings(guild, { enabled: true }, null, true)).rejects.toThrow(
-			/minimum account age or an alert/,
+			/الحد الأدنى لعمر الحساب أو اختر قناة التنبيهات/,
 		);
 		expect(saveRaidSettings).not.toHaveBeenCalled();
 	});
 
 	it("refuses a channel it cannot post in, @everyone, and a role from somewhere else", async () => {
 		jest.mocked(canPostIn).mockReturnValue(false);
-		await expect(applyRaidSettings(guild, { alertChannelId: CHANNEL }, null, true)).rejects.toThrow(/cannot post/);
+		await expect(applyRaidSettings(guild, { alertChannelId: CHANNEL }, null, true)).rejects.toThrow(
+			/لا أستطيع إرسال التنبيهات/,
+		);
 
 		await expect(applyRaidSettings(guild, { pingRoleId: GUILD }, null, true)).rejects.toThrow(/@everyone/);
 		await expect(applyRaidSettings(guild, { pingRoleId: "300000000000000999" }, null, true)).rejects.toThrow(
-			/not in this/,
+			/غير موجودة في السيرفر/,
 		);
 		expect(saveRaidSettings).not.toHaveBeenCalled();
 	});
@@ -100,7 +102,7 @@ describe("applyRaidSettings", () => {
 	it("lets only somebody with Mention Everyone make a role members cannot ping the alert, unless it already is", async () => {
 		const quiet = guildWith({ mentionable: false }) as unknown as Guild;
 
-		await expect(applyRaidSettings(quiet, { pingRoleId: ROLE }, null, false)).rejects.toThrow(/Mention Everyone/);
+		await expect(applyRaidSettings(quiet, { pingRoleId: ROLE }, null, false)).rejects.toThrow(/إذن ذكري الجميع/);
 		await applyRaidSettings(quiet, { pingRoleId: ROLE }, null, true);
 		jest.mocked(getRaidSettings).mockResolvedValue({ ...ON, pingRoleId: ROLE });
 		await applyRaidSettings(quiet, { pingRoleId: ROLE }, null, false);
@@ -177,6 +179,15 @@ describe("holdNewAccount", () => {
 		expect(bot.timeout).not.toHaveBeenCalled();
 	});
 
+	it("only holds a five-minute-old account for the remaining 55 minutes and explains why", async () => {
+		const person = memberOf(guildWith(), { ageDays: 5 / 1440 });
+		const until = NOW + 55 * 60_000;
+		const outcome = await holdNewAccount(person as unknown as GuildMember, { minAccountAgeMinutes: 60 }, NOW);
+		expect(outcome).toEqual({ held: true, until });
+		expect(person.timeout).toHaveBeenCalledWith(until - NOW, expect.stringContaining("الحد الأدنى ساعة"));
+		expect(person.send).toHaveBeenCalledWith(expect.stringContaining("ينتهي التقييد تلقائيًا"));
+	});
+
 	it("says why a young account could not be held", async () => {
 		const unable = memberOf(guildWith({ permissions: [] }));
 		const outranks = memberOf(guildWith(), { moderatable: false });
@@ -221,9 +232,9 @@ describe("spikePost", () => {
 		const description = spikePost(spike, { pingRoleId: null }, NOW).embeds?.[0];
 		const json = JSON.stringify(description);
 
-		expect(json).toContain("…and 13 more.");
-		expect(json).toContain("2 of them were held back");
-		expect(json).toContain("Nobody has been kicked or banned.");
+		expect(json).toContain("عدد المنضمين غير المعروضين هنا هو 13.");
+		expect(json).toContain("عدد الحسابات التي قيّدها البوت مؤقتًا هو 2.");
+		expect(json).toContain("لم يطرد البوت أي عضو ولم يحظر أحدًا.");
 	});
 });
 
@@ -240,7 +251,23 @@ describe("guardJoin", () => {
 		}
 
 		const titles = guild.send.mock.calls.map((call) => /"title":"([^"]+)"/.exec(JSON.stringify(call[0]))?.[1]);
-		expect(titles).toEqual(["🛡️ Held back a new account", "🛡️ Held back a new account", "🚨 Joins are spiking"]);
+		expect(titles).toEqual(["🛡️ تقييد حساب جديد", "🛡️ تقييد حساب جديد", "🚨 تنبيه رايد محتمل"]);
+	});
+
+	it("reports the fifth join in one minute without a ping, timeout or DM in alerts-only mode", async () => {
+		jest.mocked(getRaidSettings).mockResolvedValue({ ...ON, minAccountAgeMinutes: 0, spikeJoins: 5, spikeMinutes: 1 });
+		const guild = guildWith();
+		const watch = new JoinWatch();
+		for (let n = 0; n < 6; n += 1) {
+			const person = memberOf(guild, { ageDays: 0 });
+			person.id = String(100000000000000001n + BigInt(n));
+			await guardJoin(client, person as unknown as GuildMember, watch, NOW + n * 1000);
+			expect(guild.send).toHaveBeenCalledTimes(n < 4 ? 0 : 1);
+			expect(person.timeout).not.toHaveBeenCalled();
+			expect(person.send).not.toHaveBeenCalled();
+		}
+		expect(guild.send).toHaveBeenCalledWith(expect.objectContaining({ allowedMentions: { parse: [] } }));
+		expect(JSON.stringify(guild.send.mock.calls[0])).toContain("**5** انضمامًا خلال دقيقة");
 	});
 
 	it("counts each account it held back, by server", async () => {

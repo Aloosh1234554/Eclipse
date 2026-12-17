@@ -22,7 +22,7 @@ export function FeatureGrid({
 
 	return (
 		// A grid item defaults to `min-width: auto`, so without this the widest tile sets the row's width.
-		<ul className="grid gap-4 sm:grid-cols-2 [&>li]:min-w-0">
+		<ul className="ec-modules grid gap-4 sm:grid-cols-2 [&>li]:min-w-0">
 			{features.map((feature) => {
 				const { icon: Icon, tint, path } = featureLook(feature.key);
 

@@ -1,12 +1,11 @@
 import { type Guild, type GuildMember, type MessageCreateOptions, PermissionFlagsBits } from "discord.js";
-import { MINUTE_MS } from "@config/constants";
 import { type TestifyClient } from "@core/client";
 import { toError, UserFacingError } from "@core/errors";
 import { getRaidSettings, type RaidSettingsOnDisk, saveRaidSettings } from "@database/repositories/raidRepository";
 import { recordAction } from "@lib/bot/shardlens.util";
 import { canPostIn } from "@lib/discord/channels.util";
 import { embed } from "@lib/discord/embeds.util";
-import { discordTime, formatDurationLong } from "@lib/format/format.util";
+import { discordTime } from "@lib/format/format.util";
 import { holdUntil, joinWatch, type JoinWatch, type Spike, type WatchedJoin } from "@lib/raid/raid.util";
 import { pingProblem } from "@lib/roles/roleReach.util";
 import {
@@ -75,17 +74,17 @@ export async function applyRaidSettings(
 	};
 
 	if (patch.alertChannelId !== undefined && patch.alertChannelId !== null && !canPostIn(guild, patch.alertChannelId)) {
-		throw new UserFacingError("لا أستطيع نشر في تلك القناة إختار واحدة يمكنني إرسال الرسائل إليها.");
+		throw new UserFacingError("لا أستطيع إرسال التنبيهات في هذه القناة. اختر قناة يمكنني الكتابة فيها.");
 	}
 	if (patch.pingRoleId !== undefined && patch.pingRoleId !== null) {
-		if (patch.pingRoleId === guild.id) throw new UserFacingError("اختر دور الموظفين بدلا من الجميع.");
+		if (patch.pingRoleId === guild.id) throw new UserFacingError("اختر رتبة للمشرفين. لا يمكن تنبيه @everyone.");
 		const role = guild.roles.cache.get(patch.pingRoleId);
 		if (role === undefined) throw new UserFacingError("هذه الرتبة غير موجودة في السيرفر.");
 		const problem = patch.pingRoleId === current.pingRoleId ? null : pingProblem(role, mentionsEveryRole);
 		if (problem !== null) throw new UserFacingError(problem);
 	}
 	if (patch.enabled === true && !raidHasWork(next)) {
-		throw new UserFacingError("حدد الحد الأدنى من عمر الحساب أو قناة التحذير قبل تشغيل حماية الغارة.");
+		throw new UserFacingError("حدّد الحد الأدنى لعمر الحساب أو اختر قناة التنبيهات قبل تفعيل الحماية من الرايد.");
 	}
 
 	await saveRaidSettings(guild.id, { ...next, enabled: next.enabled && raidHasWork(next) }, updatedBy);
@@ -95,16 +94,35 @@ export async function applyRaidSettings(
 type HoldOutcome =
 	{ held: true; until: number } | { held: false; reason: "permission" | "outranked" | "refused" } | null;
 
-/** A length of whole minutes, in words: "12 hours", "1 day, 6 hours", "30 minutes". */
+const durationUnits = (
+	[
+		["day", 1440],
+		["hour", 60],
+		["minute", 1],
+	] as const
+).map(([unit, size]) => ({
+	size,
+	format: new Intl.NumberFormat("ar", { style: "unit", unit, unitDisplay: "long" }),
+}));
+
+/** Format the account age without losing partial hours or days. */
 export function ageWords(minutes: number): string {
-	return minutes < 1 ? "less than a minute" : formatDurationLong(minutes * MINUTE_MS);
+	if (minutes < 1) return "أقل من دقيقة";
+	const parts: string[] = [];
+	let remaining = minutes;
+	for (const { size, format } of durationUnits) {
+		const n = Math.floor(remaining / size);
+		if (n > 0) parts.push(format.format(n));
+		remaining %= size;
+	}
+	return parts.join(" و");
 }
 
 /** The note a held member is sent, since a timeout on its own does not say why. */
 function heldNotice(guildName: string, minAccountAgeMinutes: number, until: number): string {
 	return [
-		`**${guildName}** يحتجز حسابات جديدة ${ageWords(minAccountAgeMinutes)}، حتى تتمكن من القراءة هناك ولكن لا تتحدث حتى ${discordTime(until)} (${discordTime(until, "R")}).`,
-		"إنه يرفع لوحده، ولا حاجة إلى شيء آخر.",
+		`فرض سيرفر **${guildName}** تقييدًا مؤقتًا لأن عمر حسابك أقل من ${ageWords(minAccountAgeMinutes)}.`,
+		`يمكنك القراءة الآن. ينتهي التقييد تلقائيًا في ${discordTime(until)} (${discordTime(until, "R")}).`,
 	].join("\n");
 }
 
@@ -125,7 +143,7 @@ export async function holdNewAccount(
 	if (!member.moderatable) return { held: false, reason: "outranked" };
 
 	const age = accountAgeMinutes(member.user.createdTimestamp, now);
-	const reason = `حماية الغارات: الحساب هو ${ageWords(age)} القديم، وهذا السيرفر يطلب ${ageWords(settings.minAccountAgeMinutes)}.`;
+	const reason = `الحماية من الرايد · عمر الحساب ${ageWords(age)} والحد الأدنى ${ageWords(settings.minAccountAgeMinutes)}.`;
 	const held = await member.timeout(until - now, reason).then(
 		() => true,
 		() => false,
@@ -137,14 +155,14 @@ export async function holdNewAccount(
 }
 
 const WHY_NOT: Record<Exclude<HoldOutcome, null | { held: true }>["reason"], string> = {
-	permission: "I need the Moderate Members permission to hold anybody back.",
-	outranked: "أعلى دورهم هو في أو فوقي، لذلك لا أستطيع التوقيت لهم.",
-	refused: "رفضت (ديكورد) الإجراءات.",
+	permission: "أحتاج إلى صلاحية الإشراف على الأعضاء (Moderate Members).",
+	outranked: "لا أستطيع تقييد هذا العضو. راجع صلاحياته وترتيب الرتب.",
+	refused: "رفض ديسكورد طلب التقييد.",
 };
 
 function joinLine(join: WatchedJoin, now: number): string {
-	const mark = join.held === true ? " · **held**" : join.held === false ? " · too new, not held" : "";
-	return `<@${join.userId}> · ${join.username} · الحساب ${ageWords(accountAgeMinutes(join.createdAt, now))} القديمة${mark}`;
+	const mark = join.held === true ? " · **مقيّد مؤقتًا**" : join.held === false ? " · تعذّر التقييد" : "";
+	return `<@${join.userId}> · ${join.username} · عمر الحساب ${ageWords(accountAgeMinutes(join.createdAt, now))}${mark}`;
 }
 
 /** One young account, told to staff when no spike is already being reported. */
@@ -155,10 +173,10 @@ function holdPost(member: GuildMember, outcome: Exclude<HoldOutcome, null>, now:
 		embeds: [
 			embed({
 				category: "moderation",
-				title: outcome.held ? "🛡️ Held back a new account" : "⚠️ A new account was not held back",
+				title: outcome.held ? "🛡️ تقييد حساب جديد" : "⚠️ تعذّر تقييد حساب جديد",
 				description: outcome.held
-					? `${member} (\`${member.id}\`) مع حساب ${age} كبار السن، لذلك لا يمكنهم التحدث حتى ${discordTime(outcome.until)} (${discordTime(outcome.until, "R")}أرفعه في وقت مبكر \`/unmute\`.`
-					: `${member} (\`${member.id}\`) مع حساب ${age} قديم. ${WHY_NOT[outcome.reason]}`,
+					? `${member} (\`${member.id}\`) · عمر الحساب ${age}. ينتهي التقييد ${discordTime(outcome.until, "R")}. لرفعه مبكرًا استخدم \`/unmute\`.`
+					: `${member} (\`${member.id}\`) · عمر الحساب ${age}. ${WHY_NOT[outcome.reason]}`,
 				thumbnail: member.user.displayAvatarURL(),
 			}),
 		],
@@ -170,29 +188,24 @@ function holdPost(member: GuildMember, outcome: Exclude<HoldOutcome, null>, now:
 export function spikePost(spike: Spike, settings: Pick<RaidSettings, "pingRoleId">, now: number): MessageCreateOptions {
 	const lines = spike.newest.map((join) => joinLine(join, now));
 	const more = spike.joins - spike.newest.length;
-	if (more > 0) lines.push(`... و ${String(more)} أكثر.`);
+	if (more > 0) lines.push(`عدد المنضمين غير المعروضين هنا هو ${String(more)}.`);
 
-	const minutes = spike.minutes === 1 ? "minute" : `${String(spike.minutes)} minutes`;
-	const held =
-		spike.held === 0
-			? ""
-			: `
-${String(spike.held)} من بينهم ${spike.held === 1 ? "was" : "were"} تم احتجازها كحسابات جديدة.`;
+	const held = spike.held === 0 ? "" : `\nعدد الحسابات التي قيّدها البوت مؤقتًا هو ${String(spike.held)}.`;
 
 	return {
 		...(settings.pingRoleId === null ? {} : { content: `<@&${settings.pingRoleId}>` }),
 		embeds: [
 			embed({
 				category: "moderation",
-				title: "المفاصل تتزايد",
-				description: `**${String(spike.joins)}** أعضاء انضموا في آخر ${minutes}.${held}
+				title: "🚨 تنبيه رايد محتمل",
+				description: `رصدنا **${String(spike.joins)}** انضمامًا خلال ${ageWords(spike.minutes)}.${held}
 
 ${lines.join("\n")}`,
 				fields: [
 					{
-						name: "If this is a raid",
+						name: "إذا كان الانضمام الجماعي هجومًا",
 						value:
-							"Pause invites or raise the verification level under **Server Settings → Safety Setup**, or set a minimum account age with `/raid-protection`. Nobody has been kicked or banned.",
+							"أوقف الدعوات مؤقتًا أو ارفع مستوى التحقق من إعدادات السيرفر. لضبط عمر الحساب استخدم `/raid-protection`. لم يطرد البوت أي عضو ولم يحظر أحدًا.",
 					},
 				],
 			}),

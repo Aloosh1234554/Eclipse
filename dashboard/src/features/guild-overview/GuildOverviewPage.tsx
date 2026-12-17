@@ -1,5 +1,5 @@
 import { type AccessArea, type GuildOverview } from "@testify/shared";
-import { Hash, Shield, Sparkles, Users } from "lucide-react";
+import { Hash, Shield, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { ErrorState } from "@/app/ErrorState";
@@ -10,6 +10,7 @@ import { FeatureGrid } from "@/features/guild-overview/components/FeatureGrid";
 import { InboxLine } from "@/features/guild-overview/components/InboxLine";
 import { MissingPermissions } from "@/features/guild-overview/components/MissingPermissions";
 import { RecentChanges } from "@/features/guild-overview/components/RecentChanges";
+import { ServerPulse } from "@/features/guild-overview/components/ServerPulse";
 import { SetupChecklist } from "@/features/guild-overview/components/SetupChecklist";
 import { useGuildOverview } from "@/features/guild-overview/useGuildOverview";
 import { useFeaturesOff } from "@/features/site/useFeaturesOff";
@@ -31,22 +32,8 @@ export function GuildOverviewPage(): React.JSX.Element {
 
 	return (
 		<>
-			<PageHeader title={guild.name} subtitle={t("overview.subtitle")} />
+			<ServerPulse key={guildId} guild={guild} />
 			<InboxLine guildId={guildId} />
-
-			<section aria-label={t("overview.glance")} className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-				<StatTile label={t("overview.members")} value={guild.memberCount} icon={Users} tint="text-hue-green" />
-				<StatTile label={t("overview.channels")} value={guild.channelCount} icon={Hash} tint="text-hue-blue" />
-				<StatTile label={t("overview.roles")} value={guild.roleCount} icon={Shield} tint="text-hue-violet" />
-				<StatTile
-					label={t("overview.featuresOn")}
-					value={guild.features.filter((feature) => feature.enabled).length}
-					icon={Sparkles}
-					tint="text-hue-amber"
-					hint={t("overview.featuresHint")}
-				/>
-			</section>
-
 			<MissingPermissions permissions={guild.missingPermissions} />
 			<SetupChecklist guildId={guildId} />
 
