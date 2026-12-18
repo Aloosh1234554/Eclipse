@@ -83,10 +83,10 @@ describe("richer command pages", () => {
 	it("lists cooldown, aliases and options when a command has them", () => {
 		const rendered = JSON.stringify(commandPage(full, "slash", "t?").toJSON());
 
-		expect(rendered).toContain("Cooldown");
+		expect(rendered).toContain("الانتظار");
 		expect(rendered).toContain("5s");
 		expect(rendered).toContain("hammer");
-		expect(rendered).toContain("(required)");
+		expect(rendered).toContain("(مطلوب)");
 	});
 
 	/** Discord caps a field at 1024 characters, so a long subcommand list has to stop. */
@@ -97,7 +97,7 @@ describe("richer command pages", () => {
 
 		const rendered = JSON.stringify(categoryPage(client, "settings", 0, "slash", "t?").toJSON());
 
-		expect(rendered).toContain("and 4 more");
+		expect(rendered).toContain("وبقي 11");
 	});
 
 	it("lists prefix aliases only on the prefix surface", () => {
@@ -105,7 +105,7 @@ describe("richer command pages", () => {
 			commands: new Collection([["ban", full]]),
 		});
 
-		expect(JSON.stringify(categoryPage(client, "moderation", 0, "prefix", "t?").toJSON())).toContain("**Also**");
-		expect(JSON.stringify(categoryPage(client, "moderation", 0, "slash", "t?").toJSON())).not.toContain("**Also**");
+		expect(JSON.stringify(categoryPage(client, "moderation", 0, "prefix", "t?").toJSON())).toContain("**اختصارات**");
+		expect(JSON.stringify(categoryPage(client, "moderation", 0, "slash", "t?").toJSON())).not.toContain("**اختصارات**");
 	});
 });

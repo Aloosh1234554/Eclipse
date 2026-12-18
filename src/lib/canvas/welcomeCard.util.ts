@@ -1,8 +1,10 @@
 import { loadImage } from "@napi-rs/canvas";
 import { type AttachmentBuilder } from "discord.js";
 import { createCanvas, drawAvatarOrInitial, roundedRect, safeToDecode, toAttachment } from "@lib/canvas/canvas.util";
+import { renderIdentity } from "@lib/canvas/eclipseCard.util";
 import { DISPLAY, drawText } from "@lib/canvas/text.util";
 import { formatNumber } from "@lib/format/format.util";
+import { type CardDesign } from "@testify/shared";
 
 /** The join card: avatar, name, and which member they are. */
 
@@ -24,6 +26,7 @@ export interface WelcomeCardData {
 	/** Which member they are — 1 for the very first. */
 	memberCount: number;
 	background?: Buffer | null;
+	design?: CardDesign;
 }
 
 interface WelcomeCardText {
@@ -78,41 +81,19 @@ export async function renderWelcomeCard(data: WelcomeCardData): Promise<Attachme
 	}
 
 	if (!painted) {
-		const gradient = draw.createLinearGradient(0, 0, WIDTH, HEIGHT);
-		gradient.addColorStop(0, PALETTE.from);
-		gradient.addColorStop(1, PALETTE.to);
-		draw.fillStyle = gradient;
-		draw.fillRect(0, 0, WIDTH, HEIGHT);
+		return renderIdentity({ ...data, kind: "welcome", caption: copy.heading, detail: copy.position });
 	}
-
-	if (!painted) {
-		const glow = draw.createRadialGradient(510, 115, 65, 510, 115, 294);
-		glow.addColorStop(0, "#9458f091");
-		glow.addColorStop(1, "#693fff00");
-		draw.fillStyle = glow;
-		draw.fillRect(0, 0, WIDTH, HEIGHT);
-		for (let i = 1; i < 116; i++) {
-			const x = ((i * 3037) % 996) + 14;
-			const y = ((i * i * 151) % 358) + 18;
-			if ((x > 270 && x < 750 && y > 213) || (x < 210 && y < 66)) continue;
-			const radius = i % 12 === 0 ? 2 : 0.85;
-			draw.fillStyle = i % 12 === 0 ? "#ffdda5" : "#cdc3ff85";
-			draw.beginPath();
-			draw.arc(x, y, radius, 0, Math.PI * 2);
-			draw.fill();
-		}
-		draw.strokeStyle = "#c3aaff7a";
-		draw.lineWidth = 2;
-		draw.beginPath();
-		draw.ellipse(512, 129, 208, 45, -0.22, 0, Math.PI * 2);
-		draw.stroke();
-	}
-	draw.strokeStyle = PALETTE.accent;
+	draw.strokeStyle = data.design?.accent ?? PALETTE.accent;
 	draw.lineWidth = 4;
 	roundedRect(draw, 4, 4, WIDTH - 8, HEIGHT - 8, 28);
 	draw.stroke();
 
-	drawText(draw, "E C L I P S E", 42, 42, { size: 16, weight: 700, colour: "#FFD19A" });
+	drawText(draw, (data.design?.signature ?? "") || "ECLIPSE", 42, 42, {
+		size: 16,
+		weight: 700,
+		colour: "#e8d7ff",
+		maxWidth: 320,
+	});
 	const avatarSize = 190;
 	const avatarX = (WIDTH - avatarSize) / 2;
 	const avatarY = 34;

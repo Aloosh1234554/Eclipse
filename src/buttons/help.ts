@@ -1,12 +1,15 @@
 import { instanceConfig } from "@config/instance";
 import { defineButton } from "@core/button";
+import { getCardDesign, disabledGlobally, disabledInGuild } from "@database/repositories/commandToggleRepository";
 import { getPrefix } from "@database/repositories/prefixRepository";
+import { canAttachCard, renderHeader } from "@lib/canvas";
 import {
 	categoryControls,
 	categoryMenu,
 	categoryPage,
 	HELP_HOME,
 	helpHome,
+	helpSource,
 	helpLinks,
 	pagesOf,
 	resolveCategory,
@@ -18,7 +21,12 @@ export default defineButton({
 	ownerOnly: true,
 
 	async run(interaction, context) {
-		const { client, action, args } = context;
+		const { action, args } = context;
+		const hidden = [
+			...(await disabledGlobally()),
+			...(interaction.guildId ? await disabledInGuild(interaction.guildId) : []),
+		];
+		const client = helpSource(context.client, hidden);
 		const prefix = interaction.guildId === null ? instanceConfig().defaultPrefix : await getPrefix(interaction.guildId);
 		const ownerId = args.at(-1) ?? interaction.user.id;
 
@@ -29,8 +37,19 @@ export default defineButton({
 			const chosen = interaction.values[0] ?? HELP_HOME;
 
 			if (chosen === HELP_HOME) {
+				const home = helpHome(client, surface, prefix);
+				const header = canAttachCard(interaction)
+					? await renderHeader(
+							"مركز الأوامر",
+							"اختر قسماً أو ابحث عن أمر بالاسم",
+							await getCardDesign(interaction.guildId),
+						)
+					: null;
+				if (header) home.setImage("attachment://eclipse.png");
 				await interaction.update({
-					embeds: [helpHome(client, surface, prefix)],
+					attachments: [],
+					files: header ? [header] : [],
+					embeds: [home],
 					components: [categoryMenu(client, surface, null, ownerId), ...helpLinks()],
 				});
 				return;
@@ -40,6 +59,7 @@ export default defineButton({
 			if (!category) return;
 
 			await interaction.update({
+				attachments: [],
 				embeds: [categoryPage(client, category, 0, surface, prefix)],
 				components: [
 					categoryMenu(client, surface, category, ownerId),
@@ -58,6 +78,7 @@ export default defineButton({
 			const page = Math.min(Math.max(0, Number.parseInt(args[2] ?? "0", 10) || 0), pages.length - 1);
 
 			await interaction.update({
+				attachments: [],
 				embeds: [categoryPage(client, category, page, surface, prefix)],
 				components: [
 					categoryMenu(client, surface, category, ownerId),

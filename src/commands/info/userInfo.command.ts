@@ -1,8 +1,9 @@
 import { ButtonStyle } from "discord.js";
 import { customId } from "@core/button";
 import { defineCommand } from "@core/command";
+import { canAttachCard } from "@lib/canvas";
 import { button, reply, row } from "@lib/discord";
-import { userInfoEmbed } from "@lib/info";
+import { memberCardMessage } from "@lib/info";
 
 export default defineCommand({
 	name: "user-info",
@@ -13,11 +14,12 @@ export default defineCommand({
 	options: [{ name: "user", description: "The user to look up. Defaults to you.", type: "user" }],
 
 	async run(interaction) {
+		await interaction.deferReply();
 		const target = interaction.options.getUser("user") ?? interaction.user;
 		const member = interaction.guild ? await interaction.guild.members.fetch(target.id).catch(() => null) : null;
 
 		await reply(interaction, {
-			embeds: [userInfoEmbed(target, member)],
+			...(await memberCardMessage(target, member, interaction.guildId, canAttachCard(interaction))),
 			components: [
 				row(
 					button({

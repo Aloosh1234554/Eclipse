@@ -1,5 +1,7 @@
 import { ChannelType, GuildExplicitContentFilter, GuildNSFWLevel, GuildVerificationLevel } from "discord.js";
 import { defineCommand, inGuild } from "@core/command";
+import { getCardDesign } from "@database/repositories/commandToggleRepository";
+import { canAttachCard, renderIdentity } from "@lib/canvas";
 import { embed, reply } from "@lib/discord";
 import { discordTime, formatNumber, titleCase, truncate } from "@lib/format";
 
@@ -29,83 +31,95 @@ export default defineCommand({
 
 		const roles = guild.roles.cache.filter((role) => role.name !== "@everyone").sort((a, b) => b.position - a.position);
 
+		const card = canAttachCard(interaction)
+			? await renderIdentity({
+					kind: "server",
+					design: await getCardDesign(guild.id),
+					displayName: guild.name,
+					avatarUrl: guild.iconURL({ extension: "png", size: 256 }) ?? "",
+					caption: formatNumber(guild.memberCount) + " عضو",
+					detail: formatNumber(guild.channels.cache.size) + " قناة  ·  " + formatNumber(roles.size) + " رتبة",
+				})
+			: null;
 		const builder = embed({
 			category: "info",
 			title: guild.name,
-			description: guild.description ?? "No description set.",
+			description: guild.description ?? "لا يوجد وصف للسيرفر.",
 			fields: [
 				{
 					name: "عام",
 					value: [
-						`📜 **Created** ${discordTime(guild.createdAt, "R")}`,
+						`📜 **تاريخ الإنشاء** ${discordTime(guild.createdAt, "R")}`,
 						`💳 **ID** ${guild.id}`,
-						`👑 **Owner** <@${guild.ownerId}>`,
-						`🌍 **Language** ${localeName(guild.preferredLocale)}`,
-						`💻 **عنوان البيانات الفارغة** ${guild.vanityURLCode ?? "None"}`,
+						`👑 **المالك** <@${guild.ownerId}>`,
+						`🌍 **اللغة** ${localeName(guild.preferredLocale)}`,
+						`💻 **رابط الدعوة الخاص** ${guild.vanityURLCode ?? "لا يوجد"}`,
 					].join("\n"),
 				},
 				{
 					name: "الحماية",
 					value: [
-						`👀 **الصفح الصريح** ${titleCase(GuildExplicitContentFilter[guild.explicitContentFilter])}`,
+						`👀 **فلتر المحتوى** ${titleCase(GuildExplicitContentFilter[guild.explicitContentFilter])}`,
 						`🔞 **مستوى NSFW** ${titleCase(GuildNSFWLevel[guild.nsfwLevel])}`,
-						`🔒 **Verification** ${titleCase(GuildVerificationLevel[guild.verificationLevel])}`,
+						`🔒 **التحقق** ${titleCase(GuildVerificationLevel[guild.verificationLevel])}`,
 					].join("\n"),
 					inline: true,
 				},
 				{
-					name: `Members (${formatNumber(guild.memberCount)})`,
-					value: [`👥 **People** ${formatNumber(humans)}`, `🤖 **Bots** ${formatNumber(bots)}`].join("\n"),
+					name: `الأعضاء (${formatNumber(guild.memberCount)})`,
+					value: [`👥 **الأعضاء** ${formatNumber(humans)}`, `🤖 **البوتات** ${formatNumber(bots)}`].join("\n"),
 					inline: true,
 				},
 				{
 					name: "التعزيزات",
-					value: [`📈 **Tier** ${guild.premiumTier}`, `💎 **Boosts** ${guild.premiumSubscriptionCount ?? 0}`].join(
-						"\n",
-					),
-					inline: true,
-				},
-				{
-					name: `Channels (${guild.channels.cache.size})`,
 					value: [
-						`💬 **Text** ${count(TEXT_TYPES)}`,
-						`🔊 **Voice** ${count(VOICE_TYPES)}`,
-						`🧵 **Threads** ${count(THREAD_TYPES)}`,
-						`📑 **Categories** ${count([ChannelType.GuildCategory])}`,
+						`📈 **المستوى** ${guild.premiumTier}`,
+						`💎 **التعزيزات** ${guild.premiumSubscriptionCount ?? 0}`,
 					].join("\n"),
 					inline: true,
 				},
 				{
-					name: `Emojis & stickers (${guild.emojis.cache.size + guild.stickers.cache.size})`,
+					name: `القنوات (${guild.channels.cache.size})`,
 					value: [
-						`📺 **Animated** ${guild.emojis.cache.filter((emoji) => emoji.animated).size}`,
-						`🗿 **Static** ${guild.emojis.cache.filter((emoji) => !emoji.animated).size}`,
-						`🏷 **Stickers** ${guild.stickers.cache.size}`,
+						`💬 **كتابية** ${count(TEXT_TYPES)}`,
+						`🔊 **صوتية** ${count(VOICE_TYPES)}`,
+						`🧵 **محادثات فرعية** ${count(THREAD_TYPES)}`,
+						`📑 **أقسام** ${count([ChannelType.GuildCategory])}`,
+					].join("\n"),
+					inline: true,
+				},
+				{
+					name: `الرموز والملصقات (${guild.emojis.cache.size + guild.stickers.cache.size})`,
+					value: [
+						`📺 **متحركة** ${guild.emojis.cache.filter((emoji) => emoji.animated).size}`,
+						`🗿 **ثابتة** ${guild.emojis.cache.filter((emoji) => !emoji.animated).size}`,
+						`🏷 **ملصقات** ${guild.stickers.cache.size}`,
 					].join("\n"),
 					inline: true,
 				},
 				{
 					name: "المزايا",
-					value: truncate(guild.features.map((feature) => `- ${titleCase(feature)}`).join("\n") || "None", 1_000),
+					value: truncate(guild.features.map((feature) => `- ${titleCase(feature)}`).join("\n") || "لا يوجد", 1_000),
 					inline: true,
 				},
 				{
-					name: `Roles (${roles.size})`,
-					value: truncate(roles.map((role) => role.toString()).join(" ") || "None", 1_000),
+					name: `الرتب (${roles.size})`,
+					value: truncate(roles.map((role) => role.toString()).join(" ") || "لا يوجد", 1_000),
 				},
 			],
 			footer: `${guild.name} • ${guild.id}`,
 			...(guild.iconURL() !== null ? { thumbnail: guild.iconURL({ size: 1024 })! } : {}),
-			...(guild.bannerURL() !== null ? { image: guild.bannerURL({ size: 1024 })! } : {}),
+			...(card ? { image: "attachment://server.png" } : {}),
+			...(guild.bannerURL() !== null ? { url: guild.bannerURL({ size: 1024 })! } : {}),
 		});
 
-		await reply(interaction, { embeds: [builder] });
+		await reply(interaction, { embeds: [builder], files: card ? [card] : [] });
 	},
 });
 
 function localeName(locale: string): string {
 	try {
-		return new Intl.DisplayNames(["en"], { type: "language" }).of(locale) ?? locale;
+		return new Intl.DisplayNames(["ar"], { type: "language" }).of(locale) ?? locale;
 	} catch {
 		return locale;
 	}

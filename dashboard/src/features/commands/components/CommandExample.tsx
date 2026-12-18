@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/primitives";
 import { categoryLabel } from "@/features/commands/categories.labels";
 import { type Example, exampleFor, exampleLanguage, guideKeys, type OwnerGuide } from "@/features/commands/example";
-import { renderExample } from "@/features/commands/exampleImage";
+import { loadExampleCard, renderExample } from "@/features/commands/exampleImage";
 import { permissionLabel } from "@/features/commands/permissions.labels";
 import { useFeaturesOff } from "@/features/site/useFeaturesOff";
 import { cn } from "@/lib/cn";
@@ -140,11 +140,10 @@ function ExampleContent({ example, aliases }: { example: Example; aliases: strin
 	].join(" · ");
 	useEffect(() => {
 		let active = true;
-		const make = () => {
-			if (active) setImage(renderExample(example));
-		};
-		if ("fonts" in document) void document.fonts.ready.then(make, make);
-		else make();
+		const fonts = "fonts" in document ? document.fonts.ready.catch(() => undefined) : undefined;
+		void Promise.all([loadExampleCard(example), fonts]).then(([card]) => {
+			if (active) setImage(renderExample(example, card));
+		});
 		return () => {
 			active = false;
 		};

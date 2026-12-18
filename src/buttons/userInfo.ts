@@ -1,8 +1,9 @@
 import { ButtonStyle } from "discord.js";
 import { customId, defineButton } from "@core/button";
 import { UserFacingError } from "@core/errors";
+import { canAttachCard } from "@lib/canvas";
 import { button, row } from "@lib/discord";
-import { avatarEmbed, bannerEmbed, userInfoEmbed } from "@lib/info";
+import { avatarEmbed, bannerEmbed, memberCardMessage } from "@lib/info";
 
 export default defineButton({
 	id: "userinfo",
@@ -14,6 +15,7 @@ export default defineButton({
 		const [targetId, ownerId = interaction.user.id] = context.args;
 		if (targetId === undefined) throw new UserFacingError("هذا الزر لم يعد صالحاً.");
 
+		await interaction.deferUpdate();
 		const target = await context.client.users.fetch(targetId).catch(() => null);
 		if (!target) throw new UserFacingError("لم أعد أجد ذلك المستخدم بعد الآن.");
 
@@ -40,13 +42,10 @@ export default defineButton({
 			}),
 		);
 
-		const embeds =
-			context.action === "banner"
-				? [await bannerEmbed(target)]
-				: context.action === "info"
-					? [userInfoEmbed(target, member)]
-					: [avatarEmbed(target)];
-
-		await interaction.update({ embeds, components: [controls] });
+		const payload =
+			context.action === "info"
+				? await memberCardMessage(target, member, interaction.guildId, canAttachCard(interaction))
+				: { embeds: [context.action === "banner" ? await bannerEmbed(target) : avatarEmbed(target)] };
+		await interaction.editReply({ ...payload, attachments: [], components: [controls] });
 	},
 });

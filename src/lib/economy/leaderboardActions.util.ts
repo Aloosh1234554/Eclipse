@@ -7,6 +7,7 @@ import {
 } from "discord.js";
 import { theme } from "@config/theme";
 import { customId } from "@core/button";
+import { getCardDesign } from "@database/repositories/commandToggleRepository";
 import { renderBoardImage } from "@lib/canvas/boardCard.util";
 import { type BoardRow } from "@lib/canvas/canvas.types";
 import { button, row } from "@lib/discord/components.util";
@@ -20,7 +21,7 @@ import {
 } from "@lib/economy/boards.util";
 import { LEADERBOARD_ID } from "@lib/economy/economy.constants";
 import { type BoardKind } from "@lib/economy/economy.types";
-import { formatNumber, ordinal } from "@lib/format/format.util";
+import { formatNumber } from "@lib/format/format.util";
 import { BOARD_SCOPES, type BoardScope, MONEY_SORT_LABELS, MONEY_SORTS, type MoneySort } from "@testify/shared";
 
 /** The leaderboards as one picture: the top ten, the reader's own place, and buttons to change what is ranked. */
@@ -43,35 +44,35 @@ export function boardSubtitle(state: BoardState, guildName: string): string {
 	if (state.kind === "levels") return `${guildName} · تصنيف حسب المستوى`;
 
 	const where = state.scope === "global" ? "جميع السيرفرات" : guildName;
-	return `${where} · مرتبة حسب ${state.sort === "total" ? "wallet and bank together" : state.sort}`;
+	return `${where} · مرتبة حسب ${state.sort === "total" ? "المحفظة والبنك معاً" : state.sort === "bank" ? "البنك" : "المحفظة"}`;
 }
 
 function emptyMessage(kind: BoardKind, scope: BoardScope = "server"): string {
-	if (kind === "levels") return "لم يكسب أحد من هنا أي \"إكس بي\" بعد.";
+	if (kind === "levels") return 'لم يكسب أحد من هنا أي "إكس بي" بعد.';
 	return scope === "global" ? "لا أحد لديه حساب في أي مكان بعد." : "لا أحد لديه حساب هنا بعد.";
 }
 
 function unrankedMessage(kind: BoardKind): string {
 	return kind === "levels"
 		? "أنت لست على هذه اللوحة بعد، تحدث هنا لكسب XP."
-		: "أنت لست على هذا المجلس بعد افتح حساب مع /economy خلق.";
+		: "افتح حساباً أولاً عبر /economy create لتدخل الترتيب.";
 }
 
 function footerText(kind: BoardKind, scope: BoardScope, total: number): string {
-	if (kind === "levels") return `${formatNumber(total)} ${total === 1 ? "member" : "members"} ranked`;
-	if (scope === "global")
-		return `${formatNumber(total)} ${total === 1 ? "person" : "people"} مرتبة على كل سيرفر`;
-	return `${formatNumber(total)} ${total === 1 ? "account" : "accounts"} ranked`;
+	if (kind === "levels") return "عدد الأعضاء في الترتيب · " + formatNumber(total);
+	return (
+		(scope === "global" ? "عدد الأعضاء في جميع السيرفرات" : "عدد الحسابات في السيرفر") + " · " + formatNumber(total)
+	);
 }
 
 function describe(kind: BoardKind, entry: BoardEntry, sort: MoneySort): Pick<BoardRow, "primary" | "secondary"> {
 	if (kind === "levels") {
-		return { primary: `Level ${formatNumber(entry.primary)}`, secondary: `${formatNumber(entry.secondary)} XP` };
+		return { primary: `المستوى ${formatNumber(entry.primary)}`, secondary: `${formatNumber(entry.secondary)} XP` };
 	}
 
 	return {
 		primary: formatNumber(entry.primary),
-		secondary: `${formatNumber(entry.secondary)} ${sort === "bank" ? "in wallet" : "banked"}`,
+		secondary: `${formatNumber(entry.secondary)} ${sort === "bank" ? "في المحفظة" : "في البنك"}`,
 	};
 }
 
@@ -122,7 +123,7 @@ interface BoardMessage {
 
 /** The picture's alt text, which is also everything a screen reader gets. */
 export function boardDescription(state: BoardState, guildName: string, rank: number | null, total: number): string {
-	const where = rank === null ? "أنت لست على ذلك بعد." : `أنتِ كذلك ${ordinal(rank)} من ${formatNumber(total)}.`;
+	const where = rank === null ? "لم تدخل الترتيب بعد." : `ترتيبك ${formatNumber(rank)} من ${formatNumber(total)}.`;
 	return `${boardTitle(state)}, ${boardSubtitle(state, guildName)}. ${where}`;
 }
 
@@ -165,6 +166,7 @@ export async function boardMessage(
 	}
 
 	const image = await renderBoardImage({
+		design: await getCardDesign(guild.id),
 		theme: state.kind === "levels" ? "levels" : "money",
 		title: boardTitle(state),
 		subtitle: boardSubtitle(state, guild.name),

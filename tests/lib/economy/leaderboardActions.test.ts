@@ -13,6 +13,11 @@ import {
 } from "@lib/economy/leaderboardActions.util";
 import { BOARD_SCOPES, MONEY_SORTS } from "@testify/shared";
 
+jest.mock("@database/repositories/commandToggleRepository", () => ({
+	getCardDesign: jest
+		.fn()
+		.mockResolvedValue({ scene: "totality", side: "left", accent: "#bc93ff", signature: "ECLIPSE" }),
+}));
 jest.mock("@lib/economy/boards.util", () => ({
 	SERVER_TOTALS: { sort: "total", scope: "server", guildIds: [] },
 	boardEntries: jest.fn(),
@@ -36,13 +41,15 @@ const board = (overrides: Partial<BoardState> = {}): BoardState => ({
 describe("the board's words", () => {
 	/** The bot-wide board is not this server's, and a subtitle naming the server would say it was. */
 	it("says where the board reaches", () => {
-		expect(boardSubtitle(board(), "Testify HQ")).toBe("Testify HQ · Ranked by wallet and bank together");
-		expect(boardSubtitle(board({ scope: "global", sort: "bank" }), "Testify HQ")).toBe("Every server · Ranked by bank");
+		expect(boardSubtitle(board(), "Testify HQ")).toBe("Testify HQ · مرتبة حسب المحفظة والبنك معاً");
+		expect(boardSubtitle(board({ scope: "global", sort: "bank" }), "Testify HQ")).toBe(
+			"جميع السيرفرات · مرتبة حسب البنك",
+		);
 	});
 
 	it("describes the picture for anybody who cannot see it", () => {
-		expect(boardDescription(board(), "Testify HQ", 27, 140)).toContain("You are 27th of 140.");
-		expect(boardDescription(board(), "Testify HQ", null, 140)).toContain("You are not on it yet.");
+		expect(boardDescription(board(), "Testify HQ", 27, 140)).toContain("ترتيبك 27 من 140.");
+		expect(boardDescription(board(), "Testify HQ", null, 140)).toContain("لم تدخل الترتيب بعد.");
 	});
 });
 
@@ -120,7 +127,7 @@ describe("boardMessage", () => {
 		jest.mocked(standingOnBoard).mockResolvedValue({ rank: 27, entry: { userId: OWNER, primary: 50, secondary: 5 } });
 		await boardMessage(GUILD, board(), OWNER, [GUILD.id]);
 
-		expect(drawn().viewer).toMatchObject({ rank: 27, primary: "50", secondary: "5 banked", you: true });
+		expect(drawn().viewer).toMatchObject({ rank: 27, primary: "50", secondary: "5 في البنك", you: true });
 		expect(drawn().unranked).toBeNull();
 	});
 

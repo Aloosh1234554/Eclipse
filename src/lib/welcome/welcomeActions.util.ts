@@ -1,5 +1,6 @@
 import { type AttachmentBuilder, type EmbedBuilder, type GuildMember } from "discord.js";
 import { type WelcomeSettings } from "@database/models/welcome.schema";
+import { getCardDesign } from "@database/repositories/commandToggleRepository";
 import { renderWelcomeCard } from "@lib/canvas/welcomeCard.util";
 import { embed } from "@lib/discord/embeds.util";
 import { type WelcomeConfig } from "@lib/welcome/welcome.types";
@@ -47,6 +48,7 @@ export async function greetingFor(
 	}
 
 	const card = await renderWelcomeCard({
+		design: await getCardDesign(member.guild.id),
 		displayName: member.displayName,
 		avatarUrl: member.user.displayAvatarURL({ extension: "png", size: 256 }),
 		serverName: member.guild.name,

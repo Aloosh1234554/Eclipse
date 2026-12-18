@@ -7,16 +7,11 @@
    <stop offset=".75" stop-color="#6639f5" stop-opacity=".22"/>
    <stop offset="1" stop-color="#4d45ff" stop-opacity="0"/>
   </radialGradient>
-  <radialGradient id="shell" cx=".63" cy=".69" r=".69">
-   <stop stop-color="#251c69" stop-opacity="0"/>
-   <stop offset=".65" stop-color="#23175a" stop-opacity=".2"/>
-   <stop offset=".87" stop-color="#5745ce" stop-opacity=".38"/>
-   <stop offset=".98" stop-color="#9a72ff" stop-opacity=".67"/>
-   <stop offset="1" stop-color="#ede5ff" stop-opacity=".85"/>
-  </radialGradient>
-  <linearGradient id="rim" x1=".06" y1=".72" x2=".91" y2=".22">
-   <stop stop-color="#5668ff" stop-opacity=".1"/><stop offset=".38" stop-color="#cabaff"/>
-   <stop offset=".7" stop-color="#ffeee6"/><stop offset=".91" stop-color="#d580fe"/><stop offset="1" stop-color="#bf80ff" stop-opacity=".3"/>
+  <linearGradient id="eclipse" x1=".2" y1=".15" x2=".72" y2=".97">
+   <stop stop-color="#2b2153"/><stop offset=".7" stop-color="#0c0920"/><stop offset="1" stop-color="#130e2a"/>
+  </linearGradient>
+  <linearGradient id="rim" x1=".08" y1=".3" x2=".82" y2=".85">
+   <stop stop-color="#8c5bff"/><stop offset=".44" stop-color="#dfc7ff"/><stop offset=".82" stop-color="#ffdaab"/><stop offset="1" stop-color="#ffa474"/>
   </linearGradient>
   <linearGradient id="prism" x1="0" x2="1" y1=".62" y2=".4">
    <stop stop-color="#97d5ff" stop-opacity=".34"/><stop offset=".12" stop-color="#8571ff"/>
@@ -55,18 +50,21 @@
  <g mask="url(#edges)">
  <rect width="1600" height="1024" fill="url(#dust)" opacity=".46"/>
  <g mask="url(#fade)">
-  <circle cx="298" cy="565" r="656" fill="url(#glow)"/>
-  <circle cx="298" cy="565" r="406" fill="url(#shell)" stroke="url(#rim)" stroke-width="1.7"/>
-  <path d="M-60 373 A406 406 0 0 1 656 373" stroke="url(#rim)" stroke-width="7" filter="url(#light)" opacity=".78"/>
-  <path d="M-145 658 C288 661 918 185 830 138 C761 102 651 146 529 197 C687 138 784 118 810 146 C860 198 301 587 -145 598Z" fill="url(#prism)" opacity=".72"/>
-  <path d="M-125 633 C341 614 974 122 798 133" stroke="url(#prism)" stroke-width="25" filter="url(#light)" opacity=".69"/>
-  <path d="M-145 598 C301 587 860 198 810 146 C784 118 687 138 529 197" stroke="url(#rim)" stroke-width="2.1"/>
-  <path d="M-145 658 C288 661 918 185 830 138 C761 102 651 146 529 197" stroke="url(#prism)" stroke-width="1.4"/>
-  <path d="M-108 685 C346 626 945 181 851 137" stroke="#c1a9ff" stroke-opacity=".4"/>
-  <circle cx="137" cy="192" r="87" fill="url(#star)" opacity=".88"/>
-  <use href="#spark" transform="translate(137 192) scale(2)"/>
-  <use href="#spark" transform="translate(744 226) scale(.87)"/>
-  <use href="#spark" transform="translate(489 92) scale(.7)"/>
+  <g transform="translate(325 535)">
+   <circle r="529" fill="url(#glow)"/>
+   <circle r="406" stroke="#ba91ff" stroke-width="3" opacity=".62"/>
+   <circle r="413" stroke="#b687ff" stroke-width="11" filter="url(#light)" opacity=".42"/>
+   <g transform="rotate(-22)">
+    <path d="M-369 0 A369 98 0 0 1 369 0" stroke="#ac94ff" stroke-width="5"/>
+   </g>
+   <circle r="263" fill="url(#rim)"/>
+   <circle cx="-19" cy="-21" r="248" fill="url(#eclipse)"/>
+   <path transform="rotate(-22)" d="M-369 0C-345 140 337 114 369 0C358 175 -369 180 -369 0Z" fill="url(#rim)"/>
+   <circle cx="189" cy="-176" r="155" fill="url(#star)" opacity=".83"/>
+   <use href="#spark" transform="translate(189 -176) scale(5.3 4.6)"/>
+   <use href="#spark" transform="translate(-161 -231) scale(1.9 1.6)"/>
+   <use href="#spark" transform="translate(261 191) scale(1.2 1)"/>
+  </g>
  </g>
  <path d="M1240 795 C1525 620 1589 231 1668 99 C1598 445 1565 682 1240 795" fill="url(#prism)" opacity=".21"/>
  <path d="M1206 801 C1513 631 1589 231 1668 99" stroke="url(#prism)" stroke-opacity=".5"/>

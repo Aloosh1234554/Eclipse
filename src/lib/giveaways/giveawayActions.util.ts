@@ -3,6 +3,7 @@ import { type Guild, type User } from "discord.js";
 import { type TestifyClient } from "@core/client";
 import { UserFacingError } from "@core/errors";
 import { Giveaway, type GiveawayRecord } from "@database/models/giveaway.schema";
+import { siteUrl } from "@lib/bot/dashboard.util";
 import { requireSendable } from "@lib/discord/channelPick.util";
 import { giveaways } from "@lib/giveaways/giveaways.util";
 import { GIVEAWAY_POST, type GiveawayRow } from "@testify/shared";
@@ -21,7 +22,9 @@ export async function startGiveaway(client: TestifyClient, guild: Guild, draft: 
 	const channel = await guild.channels.fetch(draft.channelId);
 	if (channel?.isTextBased() !== true) throw new UserFacingError("اختر قناة رسائل في هذا السيرفر.");
 
+	const base = siteUrl(client.env);
 	await giveaways(client).start(channel, {
+		...(base?.startsWith("https://") ? { image: new URL("/eclipse-giveaway.png", base).href } : {}),
 		prize: draft.prize,
 		winnerCount: draft.winnerCount,
 		duration: draft.durationMs,

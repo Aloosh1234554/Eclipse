@@ -24,3 +24,17 @@ describe("Eclipse command guide", () => {
 		expect(screen.queryByText("/help")).toBeNull();
 	});
 });
+
+it("starts with eight shortcuts and reveals subcommands only on demand", async () => {
+	await i18next.changeLanguage("ar");
+	const user = userEvent.setup();
+	renderWithProviders(<EclipseGuide />);
+	expect(await screen.findByText("/rank")).toBeInTheDocument();
+	expect(screen.getAllByRole("button", { name: /شرح وصورة/ })).toHaveLength(8);
+	await user.click(screen.getByRole("button", { name: "الكل" }));
+	expect(screen.getAllByRole("button", { name: /شرح وصورة/ })).toHaveLength(92);
+	expect(screen.queryByText("/ticket status")).toBeNull();
+	await user.type(screen.getByRole("searchbox"), "ticket status");
+	expect(screen.getByText("/ticket status")).toBeInTheDocument();
+	expect(screen.queryByText("/blacklist")).toBeNull();
+});

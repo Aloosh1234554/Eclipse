@@ -59,11 +59,11 @@ describe("userInfoEmbed", () => {
 		});
 
 		expect(fieldsOf(memberWith([named], { joinedAt: null }))).toMatchObject({
-			"Joined server": "Unknown",
-			"Highest role": "<@&2>",
-			"Roles (1)": "<@&2>",
+			"تاريخ الانضمام": "غير معروف",
+			"أعلى رتبة": "<@&2>",
+			"الرتب (1)": "<@&2>",
 		});
-		expect(fieldsOf(memberWith([]))).toMatchObject({ "Highest role": "None", "Roles (0)": "None" });
+		expect(fieldsOf(memberWith([]))).toMatchObject({ "أعلى رتبة": "لا يوجد", "الرتب (0)": "لا يوجد" });
 	});
 
 	/** Discord rejects a field value over 1024 characters, so the list has to stop, and says how many it left out. */
@@ -72,8 +72,8 @@ describe("userInfoEmbed", () => {
 			createMockRole({ id: String(index), name: `Role${String(index)}`, position: index + 1 }),
 		);
 
-		const value = fieldsOf(memberWith(roles))["Roles (40)"] ?? "";
+		const value = fieldsOf(memberWith(roles))["الرتب (40)"] ?? "";
 		expect(value.match(/<@&/g)).toHaveLength(20);
-		expect(value).toMatch(/and 20 more$/);
+		expect(value).toMatch(/و20 رتبة إضافية$/);
 	});
 });

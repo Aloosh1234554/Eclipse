@@ -4,12 +4,14 @@ import { type ApiBindings, guildIdOf } from "@api/context";
 import { requireGuild } from "@api/middleware/session";
 import { parseBody } from "@api/validate";
 import {
+	getCardDesign,
+	saveCardDesign,
 	disabledGlobally,
 	disabledInGuild,
 	GLOBAL_SCOPE,
 	setDisabled,
 } from "@database/repositories/commandToggleRepository";
-import { ALWAYS_ENABLED, type CommandToggleState, commandTogglePut } from "@testify/shared";
+import { cardDesignSchema, ALWAYS_ENABLED, type CommandToggleState, commandTogglePut } from "@testify/shared";
 
 type ApiContext = Context<ApiBindings>;
 
@@ -23,6 +25,19 @@ function ordinary(context: ApiContext, names: string[]): string[] {
 export const guildCommandToggles = new Hono<ApiBindings>();
 
 guildCommandToggles.use("*", requireGuild);
+
+guildCommandToggles.get("/cards", async (context) => context.json(await getCardDesign(guildIdOf(context))));
+guildCommandToggles.put("/cards", async (context) => {
+	const guildId = guildIdOf(context);
+	const design = await parseBody(context, cardDesignSchema);
+	await saveCardDesign(guildId, design, context.get("session")?.userId ?? null);
+	await auditChange(context, {
+		action: "commands.cards",
+		summary: "Updated the appearance of Eclipse command cards",
+		after: { scene: design.scene, accent: design.accent, side: design.side },
+	});
+	return context.json(design);
+});
 
 guildCommandToggles.get("/", async (context) => {
 	const guildId = guildIdOf(context);

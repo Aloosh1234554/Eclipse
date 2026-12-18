@@ -23,6 +23,7 @@ const edit = jest.fn();
 function guildWith(sendable = true, existing: unknown = null): Guild {
 	return {
 		id: GUILD,
+		members: { me: null },
 		channels: {
 			fetch: jest.fn().mockResolvedValue({
 				isSendable: () => sendable,
@@ -85,14 +86,14 @@ describe("normaliseTicketSetup", () => {
 
 describe("publishTicketPanel", () => {
 	it("refuses before a channel is chosen", async () => {
-		await expect(publishTicketPanel(guildWith(), normaliseTicketSetup(null))).rejects.toThrow(/channel/i);
+		await expect(publishTicketPanel(guildWith(), normaliseTicketSetup(null))).rejects.toThrow(/اختر قناة/);
 	});
 
 	/** A channel the bot lost access to would otherwise fail as a 500 rather than as advice. */
 	it("says so when the channel cannot be posted in", async () => {
 		const settings = { ...normaliseTicketSetup(null), panelChannelId: PANEL };
 
-		await expect(publishTicketPanel(guildWith(false), settings)).rejects.toThrow(/cannot post/i);
+		await expect(publishTicketPanel(guildWith(false), settings)).rejects.toThrow(/صلاحية النشر/);
 	});
 
 	/** Posting again on a server that already has a panel would otherwise leave two buttons in the channel. */
@@ -154,7 +155,7 @@ describe("applyTickets", () => {
 		const quiet = { ...complete, staffRoleId: "300000000000000004" };
 
 		expect(await applyTickets(guildWith(), quiet, EVERYONE, false)).toEqual({
-			problem: expect.stringMatching(/Mention Everyone/),
+			problem: expect.stringMatching(/إذن .*الجميع/),
 		});
 		expect(await applyTickets(guildWith(), { ...complete, staffRoleId: EVERYONE }, EVERYONE, true)).toEqual({
 			problem: expect.stringMatching(/@everyone/),

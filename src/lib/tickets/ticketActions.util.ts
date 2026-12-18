@@ -2,7 +2,9 @@ import { ButtonStyle, type Guild } from "discord.js";
 import { customId } from "@core/button";
 import { UserFacingError } from "@core/errors";
 import { type TicketSetupRecord } from "@database/models/tickets.schema";
+import { getCardDesign } from "@database/repositories/commandToggleRepository";
 import { countOpenTickets, getTicketSetup, saveTicketSetup } from "@database/repositories/ticketRepository";
+import { renderHeader } from "@lib/canvas/eclipseCard.util";
 import { button, row } from "@lib/discord/components.util";
 import { embed } from "@lib/discord/embeds.util";
 import { problemText } from "@lib/format/problemText.util";
@@ -52,8 +54,20 @@ export async function publishTicketPanel(
 		throw new UserFacingError("لم تعد لدي صلاحية النشر هنا. اختر قناة أخرى.");
 	}
 
+	const artwork =
+		guild.members.me && channel.permissionsFor(guild.members.me).has("AttachFiles")
+			? await renderHeader("مركز الدعم", "افتح تذكرة للتواصل مع فريق السيرفر", await getCardDesign(guild.id))
+			: null;
 	const payload = {
-		embeds: [embed({ category: "tickets", title: "تحتاج مساعدة؟", description: settings.description })],
+		...(artwork ? { files: [artwork] } : {}),
+		embeds: [
+			embed({
+				category: "tickets",
+				title: "تحتاج مساعدة؟",
+				description: settings.description,
+				image: artwork ? "attachment://eclipse.png" : undefined,
+			}),
+		],
 		components: [
 			row(
 				button({
@@ -69,7 +83,7 @@ export async function publishTicketPanel(
 	if (existingMessageId !== null) {
 		const already = await channel.messages.fetch(existingMessageId).catch(() => null);
 		if (already !== null) {
-			await already.edit(payload);
+			await already.edit({ ...payload, attachments: [] });
 			return already.id;
 		}
 	}

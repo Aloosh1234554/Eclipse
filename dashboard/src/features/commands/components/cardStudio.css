@@ -1,0 +1,173 @@
+.card-studio {
+	border: 1px solid var(--color-border);
+	background: var(--color-card);
+	border-radius: 18px;
+	overflow: hidden;
+}
+.studio-open {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	cursor: pointer;
+	font-weight: 700;
+	width: 100%;
+	padding: 16px 21px;
+}
+.studio-open span {
+	margin-inline-start: auto;
+	font-size: 21px;
+}
+.studio-body {
+	display: grid;
+	gap: 16px;
+	padding: 0 18px 18px;
+}
+.studio-body p {
+	font-size: 14px;
+	color: var(--color-muted-foreground);
+}
+.studio-body fieldset {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+	gap: 12px;
+}
+.studio-body label {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	font-size: 14px;
+	font-weight: 600;
+}
+.studio-body :is(select, input) {
+	border: 1px solid var(--color-border);
+	border-radius: 10px;
+	height: 42px;
+	padding: 4px 9px;
+	width: 100%;
+	background: var(--color-background);
+}
+.studio-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	align-items: center;
+}
+.sky-preview {
+	container-type: inline-size;
+	width: 100%;
+	max-width: 780px;
+	justify-self: center;
+	position: relative;
+	aspect-ratio: 3;
+	overflow: hidden;
+	border-radius: 15px;
+	color: white;
+	isolation: isolate;
+	background: #080413;
+	text-align: left;
+}
+.sky-preview::before,
+.sky-preview::after {
+	position: absolute;
+	inset: 0;
+	content: "";
+	z-index: -1;
+}
+.sky-preview::before {
+	background: url("../../../../../assets/eclipse/orbit-sky.png") center/cover;
+}
+.sky-preview.right::before {
+	transform: translateX(-55.2%);
+	mask-image: linear-gradient(to right, black 94%, transparent);
+}
+.sky-preview.right::after {
+	transform: scaleX(-1);
+}
+.sky-preview.nebula::after {
+	background:
+		radial-gradient(circle at 78% 40%, #683aff5c, #0b062889),
+		radial-gradient(#ffffff99 0.6px, transparent 1px) 0 0/17px 21px;
+}
+.sky-preview.night::after {
+	background: radial-gradient(circle at 78% 40%, #14063299, #090519aa);
+}
+.sky-preview-content {
+	position: absolute;
+	inset: 0 auto 0 4.5%;
+	width: 55%;
+}
+.sky-preview.right .sky-preview-content {
+	left: 43%;
+}
+.sky-preview-content > * {
+	position: absolute;
+	left: 31.2%;
+	line-height: 1.35;
+}
+.sky-preview-content strong {
+	display: flex;
+	align-items: center;
+	gap: 1.2cqw;
+	left: 0;
+	top: 8%;
+	font-size: 1.8cqw;
+	color: #e7dcff;
+	max-width: 94%;
+	overflow: hidden;
+	white-space: nowrap;
+}
+.sky-preview-content .sky-member {
+	top: 29%;
+	left: 0;
+	border-radius: 50%;
+	border: 0.38cqw solid;
+	display: grid;
+	place-items: center;
+	background: #512492;
+	box-shadow: 0 0 2cqw #bc93ff45;
+	width: 14.5cqw;
+	height: 14.5cqw;
+	font-size: 6cqw;
+	font-weight: 800;
+}
+.sky-preview-content b {
+	top: 26%;
+	font-size: 4.65cqw;
+}
+.sky-preview-content span {
+	top: 47%;
+	font-size: 2.65cqw;
+}
+.sky-preview-content small {
+	top: 74%;
+	font-size: 2.1cqw;
+}
+.sky-bars {
+	width: 68.2%;
+	top: 64%;
+	height: 4%;
+	border-radius: 32px;
+	background: #ffffff36;
+}
+.sky-bars i {
+	display: block;
+	width: 74%;
+	height: 100%;
+	border-radius: 32px;
+}
+.sky-number {
+	position: absolute;
+	top: 30%;
+	left: 76.85%;
+	transform: translateX(-50%);
+	text-align: center;
+	line-height: 1.3;
+	font-size: 1.85cqw;
+}
+.sky-number b {
+	display: block;
+	font-size: 3.55cqw;
+}
+.sky-preview.right .sky-number {
+	left: 21.65%;
+}

@@ -1,4 +1,5 @@
 import { model, Schema } from "mongoose";
+import { type CardDesign } from "@testify/shared";
 
 /**
  * Which commands are switched off: one row per guild, and `GLOBAL` for bot-wide, which no 17–20 digit id can collide
@@ -8,6 +9,7 @@ export interface CommandToggles {
 	guildId: string;
 	/** Command names that are off. Absent from this list means on, so a new command ships enabled. */
 	disabled: string[];
+	cardDesign?: CardDesign;
 	updatedBy: string | null;
 	createdAt: Date;
 	updatedAt: Date;
@@ -17,6 +19,10 @@ const toggleSchema = new Schema<CommandToggles>(
 	{
 		guildId: { type: String, required: true, unique: true },
 		disabled: { type: [String], required: true, default: [] },
+		cardDesign: {
+			type: new Schema<CardDesign>({ scene: String, accent: String, side: String, signature: String }, { _id: false }),
+			default: undefined,
+		},
 		updatedBy: { type: String, default: null },
 	},
 	{ timestamps: true },

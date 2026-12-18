@@ -41,3 +41,25 @@ export function availabilityOf(
 export function toggleName(disabled: string[], name: string): string[] {
 	return disabled.includes(name) ? disabled.filter((each) => each !== name) : [...disabled, name].toSorted();
 }
+
+export const CARD_SCENES = ["totality", "nebula", "night"] as const;
+export const cardDesignSchema = z
+	.object({
+		scene: z.enum(CARD_SCENES),
+		accent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+		side: z.enum(["left", "right"]),
+		signature: z
+			.string()
+			.trim()
+			.max(28)
+			.refine((text) => !/[\p{Cc}\u202a-\u202e\u2066-\u2069]/u.test(text)),
+	})
+	.strict();
+
+export type CardDesign = z.infer<typeof cardDesignSchema>;
+export const DEFAULT_CARD_DESIGN: CardDesign = {
+	scene: "totality",
+	accent: "#bc93ff",
+	side: "left",
+	signature: "ECLIPSE",
+};

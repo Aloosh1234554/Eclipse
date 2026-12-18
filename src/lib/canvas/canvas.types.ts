@@ -1,3 +1,4 @@
+import { type CardDesign } from "@testify/shared";
 export interface BoardRow {
 	rank: number;
 	displayName: string;
@@ -13,6 +14,7 @@ export type BoardTheme = "money" | "levels";
 
 export interface BoardCard {
 	theme: BoardTheme;
+	design?: CardDesign;
 	title: string;
 	subtitle: string;
 	rows: BoardRow[];

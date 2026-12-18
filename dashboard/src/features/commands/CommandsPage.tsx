@@ -9,7 +9,6 @@ import { Refusal, SearchField } from "@/components/form";
 import {
 	Card,
 	EmptyState,
-	SectionHeading,
 	PageHeader,
 	SELECTED,
 	Skeleton,
@@ -19,6 +18,7 @@ import {
 } from "@/components/primitives";
 import { categoryLabel } from "@/features/commands/categories.labels";
 import { configurableAt, coverage, filterCommands, groupByCategory } from "@/features/commands/commands.utils";
+import { CardStudio } from "@/features/commands/components/CardStudio";
 import { CommandCard } from "@/features/commands/components/CommandCard";
 import { useCommands } from "@/features/commands/useCommands";
 import { useCommandToggles, useSaveCommandToggles } from "@/features/commands/useCommandToggles";
@@ -28,7 +28,8 @@ import { cn } from "@/lib/cn";
 
 /** Not a permission: the API answers 404 or 403 regardless. */
 export function CommandsPage({ scope }: { scope?: "global" } = {}): React.JSX.Element {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
+	const ar = i18n.resolvedLanguage === "ar";
 	usePageTitle(t("commands.title"));
 	const { guildId = null } = useParams();
 
@@ -64,6 +65,12 @@ export function CommandsPage({ scope }: { scope?: "global" } = {}): React.JSX.El
 
 	const { covered, total } = coverage(commands);
 	const state = toggles.data;
+	const compact = commands.length > 12 && !search && !category;
+	const packs = [
+		{ label: ar ? "الموسيقى" : "Music", categories: ["music"] },
+		{ label: ar ? "الألعاب والترفيه" : "Games", categories: ["fun", "games", "casino"] },
+		{ label: ar ? "الاقتصاد" : "Economy", categories: ["economy"] },
+	];
 
 	function setDisabled(name: string): void {
 		if (state === undefined) return;
@@ -82,6 +89,48 @@ export function CommandsPage({ scope }: { scope?: "global" } = {}): React.JSX.El
 				/>
 			)}
 
+			{!global && guildId && state !== undefined && <CardStudio key={guildId} guildId={guildId} />}
+			{!global && state && commands.length > 12 && (
+				<details className="rounded-2xl border border-border bg-card p-4">
+					<summary className="cursor-pointer font-bold">{ar ? "الإضافات الاختيارية" : "Optional modules"}</summary>
+					<p className="my-3 text-sm text-muted-foreground">
+						{ar
+							? "كل زر يغيّر أوامر مجموعته فوراً لهذا السيرفر. تبقى الصدارة متاحة للمستويات."
+							: "Each button changes this server’s commands immediately. Leaderboards are separate."}
+					</p>
+					<div className="flex flex-wrap gap-3">
+						{packs.map((pack) => {
+							const names = commands
+								.filter(
+									(c) =>
+										pack.categories.includes(c.category) &&
+										c.name !== "leaderboard" &&
+										!c.ownerOnly &&
+										!state.locked.includes(c.name) &&
+										!state.disabledGlobally.includes(c.name),
+								)
+								.map((c) => c.name);
+							if (!names.length) return null;
+							const on = names.filter((n) => !state.disabled.includes(n)).length;
+							return (
+								<button
+									className="cursor-pointer border rounded-xl border-border bg-background p-3 text-sm disabled:opacity-50"
+									key={pack.label}
+									disabled={saveToggles.isPending}
+									type="button"
+									onClick={() => {
+										const disabled = state.disabled.filter((name) => !names.includes(name));
+										saveToggles.mutate({ disabled: on === 0 ? disabled : [...disabled, ...names] });
+									}}
+								>
+									{pack.label} · {on}/{names.length} ·{" "}
+									{on === 0 ? (ar ? "تشغيل الكل" : "Enable all") : ar ? "إيقاف الكل" : "Disable all"}
+								</button>
+							);
+						})}
+					</div>
+				</details>
+			)}
 			{state !== undefined && <Summary>{switchedOff(state, global, t)}</Summary>}
 
 			<section aria-label={t("commands.surface")} className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -131,10 +180,16 @@ export function CommandsPage({ scope }: { scope?: "global" } = {}): React.JSX.El
 			) : (
 				<div className="flex flex-col gap-6">
 					{groups.map(([name, group]) => (
-						<section key={name} aria-labelledby={`category-${name}`} className="flex flex-col gap-3">
-							<SectionHeading as="h2" id={`category-${name}`} count={group.length} className="capitalize">
-								{categoryLabel(name, t)}
-							</SectionHeading>
+						<details
+							key={name + (compact ? "-closed" : "-open")}
+							open={!compact}
+							className="flex flex-col gap-3 rounded-2xl border border-border p-4"
+						>
+							<summary className="cursor-pointer">
+								<span className="font-bold">
+									{categoryLabel(name, t)} · {group.length}
+								</span>
+							</summary>
 							<ul className="flex flex-col gap-3">
 								{group.map((command) => (
 									<li key={command.name}>
@@ -154,7 +209,7 @@ export function CommandsPage({ scope }: { scope?: "global" } = {}): React.JSX.El
 									</li>
 								))}
 							</ul>
-						</section>
+						</details>
 					))}
 				</div>
 			)}

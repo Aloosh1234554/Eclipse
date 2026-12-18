@@ -1,22 +1,11 @@
 import { type AttachmentBuilder } from "discord.js";
-import { createCanvas, drawAvatarOrInitial, roundedRect, toAttachment } from "@lib/canvas/canvas.util";
+import { roundedRect, toAttachment } from "@lib/canvas/canvas.util";
+import { memberArt, planetCenter } from "@lib/canvas/eclipseCard.util";
 import { DISPLAY, drawText } from "@lib/canvas/text.util";
 import { formatNumber } from "@lib/format/format.util";
+import { type CardDesign } from "@testify/shared";
 
 /** The `/rank` card. */
-
-const WIDTH = 934;
-const HEIGHT = 282;
-const PALETTE = {
-	backdropFrom: "#09081D",
-	backdropTo: "#37235F",
-	panel: "#16142B",
-	track: "#3A3056",
-	fill: "#B296FF",
-	text: "#ffffff",
-	muted: "#D4CCE9",
-	accent: "#FFC488",
-} as const;
 
 export interface RankCardData {
 	displayName: string;
@@ -29,24 +18,7 @@ export interface RankCardData {
 	needed: number;
 	/** Anything above 1 draws a boost badge. */
 	multiplier?: number;
-}
-
-interface RankCardText {
-	name: string;
-	level: string;
-	rank: string;
-	xp: string;
-	badge: string | null;
-}
-
-function rankCardText(data: RankCardData): RankCardText {
-	return {
-		name: data.displayName,
-		level: `المستوى ${formatNumber(data.level)}`,
-		rank: data.rank === null ? "بلا ترتيب" : `الترتيب ${formatNumber(data.rank)}`,
-		xp: `${formatNumber(data.progress)} من ${formatNumber(data.needed)} نقطة خبرة`,
-		badge: (data.multiplier ?? 1) > 1 ? `مضاعف الخبرة ×${data.multiplier}` : null,
-	};
+	design?: CardDesign;
 }
 
 export function barFill(progress: number, needed: number, trackWidth: number): number {
@@ -57,77 +29,56 @@ export function barFill(progress: number, needed: number, trackWidth: number): n
 }
 
 export async function renderRankCard(data: RankCardData): Promise<AttachmentBuilder> {
-	const canvas = createCanvas(WIDTH, HEIGHT);
-	const draw = canvas.getContext("2d");
-	const copy = rankCardText(data);
-
-	const backdrop = draw.createLinearGradient(0, 0, WIDTH, HEIGHT);
-	backdrop.addColorStop(0, PALETTE.backdropFrom);
-	backdrop.addColorStop(1, PALETTE.backdropTo);
-	draw.fillStyle = backdrop;
-	draw.fillRect(0, 0, WIDTH, HEIGHT);
-
-	draw.fillStyle = PALETTE.panel;
-	roundedRect(draw, 24, 24, WIDTH - 48, HEIGHT - 48, 24);
+	const { draw, canvas, design, x } = await memberArt(data);
+	const trackWidth = 450;
+	const level = "المستوى " + formatNumber(data.level);
+	const pos = data.rank === null ? "بلا ترتيب" : "#" + formatNumber(data.rank);
+	const xp = formatNumber(data.progress) + " / " + formatNumber(data.needed) + " XP";
+	drawText(draw, level, x, 215, { size: 32, weight: 700, colour: "#f0eaff", maxWidth: 275 });
+	if ((data.multiplier ?? 1) > 1)
+		drawText(draw, "×" + String(data.multiplier) + " XP", x + trackWidth, 214, {
+			size: 24,
+			weight: 700,
+			colour: "#e4c6ff",
+			align: "right",
+			maxWidth: 147,
+		});
+	draw.fillStyle = "#ffffff36";
+	roundedRect(draw, x, 256, trackWidth, 16, 8);
 	draw.fill();
-
-	drawText(draw, "E C L I P S E", 260, 53, { size: 16, weight: 700, colour: "#FFD19A" });
-	const avatarSize = 160;
-	const avatarX = 56;
-	const avatarY = (HEIGHT - avatarSize) / 2;
-
-	draw.beginPath();
-	draw.arc(avatarX + avatarSize / 2, avatarY + avatarSize / 2, avatarSize / 2 + 5, 0, Math.PI * 2);
-	draw.fillStyle = PALETTE.fill;
-	draw.fill();
-
-	await drawAvatarOrInitial(draw, data.avatarUrl, avatarX, avatarY, avatarSize, data.displayName, PALETTE.fill);
-
-	const textX = avatarX + avatarSize + 44;
-	const trackX = textX;
-	const trackWidth = WIDTH - textX - 56;
-
-	drawText(draw, copy.name, textX, 104, {
-		size: 44,
+	const amount = barFill(data.progress, data.needed, trackWidth);
+	if (amount > 0) {
+		const glow = draw.createLinearGradient(x, 0, x + amount, 0);
+		glow.addColorStop(0, "#8551ef");
+		glow.addColorStop(0.52, design.accent);
+		glow.addColorStop(0.81, "#e4d6ff");
+		glow.addColorStop(1, "#ffd19d");
+		draw.save();
+		draw.fillStyle = glow;
+		draw.shadowColor = design.accent;
+		draw.shadowBlur = 14;
+		roundedRect(draw, x, 256, amount, 16, 8);
+		draw.fill();
+		draw.restore();
+	}
+	drawText(draw, xp, x, 314, { size: 25, weight: 600, colour: "#efe7ff", maxWidth: 334 });
+	drawText(draw, Math.round((amount / trackWidth) * 100) + "%", x + trackWidth, 314, {
+		size: 25,
 		weight: 700,
-		family: DISPLAY,
-		colour: PALETTE.text,
-		maxWidth: trackWidth - 220,
-		minSize: 26,
-	});
-	drawText(draw, copy.rank, WIDTH - 56, 76, { size: 26, colour: PALETTE.muted, align: "right" });
-	drawText(draw, copy.level, WIDTH - 56, 112, {
-		size: 30,
-		weight: 700,
-		family: DISPLAY,
-		colour: PALETTE.fill,
+		colour: "#ffffff",
+		maxWidth: 100,
 		align: "right",
 	});
-
-	// The track first, so a zero-progress bar still shows where the level ends.
-	const trackY = 168;
-	const trackHeight = 34;
-
-	draw.fillStyle = PALETTE.track;
-	roundedRect(draw, trackX, trackY, trackWidth, trackHeight, trackHeight / 2);
-	draw.fill();
-
-	const filled = barFill(data.progress, data.needed, trackWidth);
-	if (filled > 0) {
-		draw.fillStyle = PALETTE.fill;
-		roundedRect(draw, trackX, trackY, Math.max(filled, trackHeight), trackHeight, trackHeight / 2);
-		draw.fill();
-	}
-
-	drawText(draw, copy.xp, trackX, trackY + trackHeight + 28, { size: 22, colour: PALETTE.muted });
-	if (copy.badge !== null) {
-		drawText(draw, copy.badge, WIDTH - 56, trackY + trackHeight + 28, {
-			size: 22,
-			weight: 700,
-			colour: PALETTE.accent,
-			align: "right",
-		});
-	}
-
-	return toAttachment(canvas, "rank.png");
+	const cx = planetCenter(canvas.width, design.side) - 9;
+	drawText(draw, "الترتيب", cx, 140, { size: 22, weight: 700, colour: "#d8c0ff", align: "center" });
+	drawText(draw, pos, cx, 182, {
+		size: 43,
+		minSize: 24,
+		maxWidth: 116,
+		weight: 700,
+		family: DISPLAY,
+		colour: "#ffffff",
+		align: "center",
+	});
+	return toAttachment(canvas, "rank.png").setDescription([data.displayName, level, pos, xp].join(" · "));
 }

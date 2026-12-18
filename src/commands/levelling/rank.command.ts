@@ -1,5 +1,6 @@
 import { defineCommand, inGuild } from "@core/command";
 import { UserFacingError } from "@core/errors";
+import { getCardDesign } from "@database/repositories/commandToggleRepository";
 import { getLevelSettings, getRank, getUserLevel } from "@database/repositories/levelRepository";
 import { renderRankCard } from "@lib/canvas";
 import { reply } from "@lib/discord";
@@ -33,6 +34,7 @@ export default defineCommand({
 		const progress = progressOf(record.xp, record.level);
 
 		const card = await renderRankCard({
+			design: await getCardDesign(guild.id),
 			displayName: member?.displayName ?? target.displayName,
 			avatarUrl: (member ?? target).displayAvatarURL({ extension: "png", size: 256 }),
 			level: record.level,

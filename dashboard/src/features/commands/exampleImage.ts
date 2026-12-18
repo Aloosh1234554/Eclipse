@@ -13,8 +13,37 @@ const accents: Record<string, string> = {
 	giveaway: "#fcacda",
 };
 
+/** Only load one matching card when the Arabic example opens. The source images
+ * are rendered with sample data and never depend on an authenticated session. */
+const cards = new Map<string, string>([
+	["rank", "/card-examples/rank.webp"],
+	["profile", "/card-examples/profile.webp"],
+	["profile view", "/card-examples/profile.webp"],
+	["user-info", "/card-examples/user.webp"],
+	["server-info", "/card-examples/server.webp"],
+	["help", "/card-examples/help.webp"],
+	["ticket setup", "/card-examples/ticket.webp"],
+	["giveaway start", "/card-examples/giveaway.webp"],
+	["welcome test", "/card-examples/welcome.webp"],
+	["leaderboard", "/card-examples/levels.webp"],
+	["leaderboard levels", "/card-examples/levels.webp"],
+]);
+
+export async function loadExampleCard(example: Example): Promise<HTMLImageElement | null> {
+	const src = example.arabic ? cards.get(example.key) : undefined;
+	if (!src || typeof CanvasRenderingContext2D === "undefined") return null;
+	const image = new Image();
+	image.src = src;
+	try {
+		await image.decode();
+		return image.naturalWidth > 0 && image.naturalHeight > 0 ? image : null;
+	} catch {
+		return null;
+	}
+}
+
 /** Draw one local, downloadable image only when an example opens. No server data or remote images. */
-export function renderExample(example: Example): string | null {
+export function renderExample(example: Example, card?: HTMLImageElement | null): string | null {
 	if (typeof CanvasRenderingContext2D === "undefined") return null;
 	const canvas = document.createElement("canvas");
 	const ctx = canvas.getContext("2d");
@@ -55,7 +84,8 @@ export function renderExample(example: Example): string | null {
 	const wave = key === "play" || key === "music nowplaying" || key === "music resume" || key === "music pause";
 	const bar = key === "rank" || key === "music volume" || key === "poll";
 	const extra = wave ? 35 : bar ? 21 : 0;
-	const height = boxY + lines.length * 23 + extra + 46;
+	const cardHeight = card ? Math.round((card.naturalHeight * 438) / card.naturalWidth) : 0;
+	const height = card ? boxY + cardHeight + 21 : boxY + lines.length * 23 + extra + 46;
 	canvas.width = width * 2;
 	canvas.height = height * 2;
 	ctx.scale(2, 2);
@@ -76,9 +106,9 @@ export function renderExample(example: Example): string | null {
 		ctx.fillText(s, x, y, max);
 	}
 	const bg = ctx.createLinearGradient(0, 0, width, height);
-	bg.addColorStop(0, "#25233e");
-	bg.addColorStop(0.54, "#171829");
-	bg.addColorStop(1, "#282140");
+	bg.addColorStop(0, "#18112e");
+	bg.addColorStop(0.54, "#0c081a");
+	bg.addColorStop(1, "#23153d");
 	rect(0, 0, width, height, 0, bg);
 	const glow = ctx.createRadialGradient(417, 0, 0, 417, 0, 149);
 	glow.addColorStop(0, accent + "30");
@@ -114,12 +144,12 @@ export function renderExample(example: Example): string | null {
 	rect(17, cy - 18, 36, 36, 18, halo);
 	ctx.beginPath();
 	ctx.ellipse(35, cy, 16, 5, -0.45, 0, Math.PI);
-	ctx.strokeStyle = "#ffd09e";
+	ctx.strokeStyle = "#ffc58f";
 	ctx.lineWidth = 2;
 	ctx.stroke();
 	ctx.beginPath();
 	ctx.ellipse(35, cy, 16, 5, -0.45, Math.PI, Math.PI * 2);
-	ctx.strokeStyle = "#927de1";
+	ctx.strokeStyle = "#b99aff";
 	ctx.lineWidth = 1;
 	ctx.stroke();
 	text("✦", 39, cy - 8, 12, "#ffdfb9", true);
@@ -127,6 +157,15 @@ export function renderExample(example: Example): string | null {
 	rect(135, cy - 10, 36, 20, 5, "#6854d8");
 	text("APP", 142, cy, 11, "white", true);
 	text(labels.output, arabic ? 458 : 323, cy, 13, "#c1bfd7", false, arabic, 135);
+	if (card) {
+		ctx.save();
+		ctx.beginPath();
+		ctx.roundRect(21, boxY, 438, cardHeight, 11);
+		ctx.clip();
+		ctx.drawImage(card, 21, boxY, 438, cardHeight);
+		ctx.restore();
+		return canvas.toDataURL("image/png");
+	}
 	const boxH = height - boxY - 21;
 	rect(21, boxY, 438, boxH, 10, "#ffffff0e");
 	rect(21, boxY, 4, boxH, 2, accent);

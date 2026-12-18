@@ -1,0 +1,140 @@
+.eclipse-guide-hero {
+	position: relative;
+	overflow: hidden;
+	isolation: isolate;
+	border: 1px solid #b483ff50;
+	border-radius: 24px;
+	color: #fff;
+	container-type: inline-size;
+	background:
+		radial-gradient(ellipse 47% 125% at 75% 110%, #8f55f525, transparent), linear-gradient(125deg, #090414 30%, #110a23);
+	box-shadow:
+		inset 0 1px 0 #f5daff14,
+		0 14px 42px #05010c25;
+}
+.eclipse-guide-hero::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 78%;
+	height: min(100%, 44cqw);
+	aspect-ratio: 3;
+	z-index: -1;
+	background: url("../../../../assets/eclipse/orbit-sky.png") center/cover;
+	transform: translate(-77.6%, -50%);
+	mask-image: radial-gradient(ellipse 24% 63% at 77.6% 48%, black 64%, transparent 96%);
+}
+.eclipse-guide-hero[dir="rtl"]::before {
+	left: 22%;
+}
+.guide-intro {
+	direction: ltr;
+	text-align: left;
+	width: 64%;
+	padding: clamp(22px, 4.5vw, 60px);
+	display: grid;
+	justify-items: start;
+	gap: 9px;
+}
+[dir="rtl"] > .guide-intro {
+	direction: rtl;
+	text-align: right;
+}
+.guide-brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font: 700 12px/1.25 system-ui;
+	letter-spacing: 3px;
+	color: #e3ceff;
+}
+.guide-brand img {
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	box-shadow: 0 0 10px #bc93ff44;
+}
+.guide-intro h1 {
+	font-size: clamp(28px, 4vw, 52px);
+	font-weight: 800;
+	line-height: 1.48;
+	color: white;
+}
+.guide-intro p {
+	color: #e7dafb;
+	font-size: clamp(13px, 1.5vw, 17px);
+	line-height: 1.8;
+}
+.guide-toolbar,
+.guide-toolbar label,
+.guide-tabs {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+.guide-toolbar label {
+	padding: 14px 18px;
+	background: color-mix(in srgb, var(--color-card) 88%, transparent);
+	border: 1px solid var(--color-border);
+	border-radius: 16px;
+	min-width: 0;
+	flex: 1 1 320px;
+	color: var(--color-muted-foreground);
+}
+.guide-toolbar label:focus-within {
+	outline: 2px solid #b79aff;
+}
+.guide-toolbar input {
+	outline: none;
+	min-width: 0;
+	flex: 1;
+	color: var(--color-foreground);
+	font-size: 16px;
+}
+.guide-toolbar [role="status"] {
+	font-size: 13px;
+	color: var(--color-muted-foreground);
+}
+.guide-tabs {
+	gap: 7px;
+}
+.guide-tabs button {
+	cursor: pointer;
+	border: 1px solid var(--color-border);
+	padding: 8px 14px;
+	border-radius: 30px;
+	min-height: 41px;
+	font-size: 14px;
+	font-weight: 650;
+	background: var(--color-card);
+}
+.guide-tabs button:hover {
+	border-color: #b594fe;
+}
+.guide-tabs button[aria-pressed="true"] {
+	background: linear-gradient(112deg, #512a9a, #7040bb);
+	color: #fff;
+	border-color: #f7c3ad;
+}
+.v2-guide-list .guide-card {
+	position: relative;
+	border-radius: 17px;
+}
+@media (max-width: 580px) {
+	.guide-intro {
+		padding: 24px 16px;
+		width: 62%;
+		gap: 6px;
+	}
+	.guide-intro p {
+		font-size: 12px;
+	}
+	.guide-toolbar {
+		gap: 8px;
+	}
+	.guide-tabs button {
+		padding: 6px 11px;
+		font-size: 13px;
+	}
+}

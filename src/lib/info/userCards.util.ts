@@ -1,4 +1,6 @@
 import { type APIEmbedField, type EmbedBuilder, type GuildMember, type User } from "discord.js";
+import { getCardDesign } from "@database/repositories/commandToggleRepository";
+import { renderIdentity } from "@lib/canvas/eclipseCard.util";
 import { embed } from "@lib/discord/embeds.util";
 import { discordTime } from "@lib/format/format.util";
 
@@ -32,10 +34,10 @@ function when(at: Date): string {
 
 export function userInfoEmbed(user: User, member: GuildMember | null): EmbedBuilder {
 	const fields: APIEmbedField[] = [
-		{ name: "Username", value: user.username, inline: true },
+		{ name: "اسم المستخدم", value: user.username, inline: true },
 		{ name: "ID", value: `\`${user.id}\``, inline: true },
-		{ name: "Bot", value: user.bot ? "Yes" : "No", inline: true },
-		{ name: "Account created", value: when(user.createdAt), inline: true },
+		{ name: "بوت", value: user.bot ? "نعم" : "لا", inline: true },
+		{ name: "تاريخ إنشاء الحساب", value: when(user.createdAt), inline: true },
 	];
 
 	if (member) {
@@ -47,22 +49,22 @@ export function userInfoEmbed(user: User, member: GuildMember | null): EmbedBuil
 		const highest = member.roles.highest;
 
 		fields.push(
-			{ name: "Joined server", value: member.joinedAt ? when(member.joinedAt) : "Unknown", inline: true },
-			{ name: "Nickname", value: member.nickname ?? "None", inline: true },
+			{ name: "تاريخ الانضمام", value: member.joinedAt ? when(member.joinedAt) : "غير معروف", inline: true },
+			{ name: "الاسم المستعار", value: member.nickname ?? "لا يوجد", inline: true },
 			{
-				name: "Highest role",
-				value: highest.id === member.guild.id ? "None" : highest.toString(),
+				name: "أعلى رتبة",
+				value: highest.id === member.guild.id ? "لا يوجد" : highest.toString(),
 				inline: true,
 			},
 			{
-				name: `Roles (${String(roles.length)})`,
+				name: `الرتب (${String(roles.length)})`,
 				value:
 					roles.length === 0
-						? "None"
-						: `${roles.slice(0, ROLES_SHOWN).join(" ")}${roles.length > ROLES_SHOWN ? ` and ${String(roles.length - ROLES_SHOWN)} more` : ""}`,
+						? "لا يوجد"
+						: `${roles.slice(0, ROLES_SHOWN).join(" ")}${roles.length > ROLES_SHOWN ? ` و${String(roles.length - ROLES_SHOWN)} رتبة إضافية` : ""}`,
 			},
 			{
-				name: "Boosting since",
+				name: "بداية التعزيز",
 				value: member.premiumSince ? when(member.premiumSince) : "لا تعزيز",
 				inline: true,
 			},
@@ -76,4 +78,25 @@ export function userInfoEmbed(user: User, member: GuildMember | null): EmbedBuil
 		thumbnail: user.displayAvatarURL({ size: 512 }),
 		footer: `معرّف المستخدم ${user.id}`,
 	});
+}
+
+export async function memberCardMessage(
+	user: User,
+	member: GuildMember | null,
+	guildId: string | null,
+	withCard: boolean,
+) {
+	if (!withCard) return { embeds: [userInfoEmbed(user, member)], files: [] };
+	const card = await renderIdentity({
+		kind: "member",
+		design: await getCardDesign(guildId),
+		displayName: member?.displayName ?? user.displayName,
+		avatarUrl: (member ?? user).displayAvatarURL({ extension: "png", size: 256 }),
+		caption: "@" + user.username,
+		detail: member ? "عدد الرتب " + String(Math.max(0, member.roles.cache.size - 1)) : "عضو ديسكورد",
+	});
+	return {
+		embeds: [userInfoEmbed(user, member).setImage("attachment://member.png").setThumbnail(null)],
+		files: [card],
+	};
 }

@@ -1,7 +1,9 @@
 import { strings } from "@config/strings";
 import { defineCommand } from "@core/command";
 import { UserFacingError } from "@core/errors";
+import { getCardDesign } from "@database/repositories/commandToggleRepository";
 import { deleteProfile, getProfile } from "@database/repositories/profileRepository";
+import { canAttachCard, renderIdentity } from "@lib/canvas";
 import { embed, reply, successEmbed } from "@lib/discord";
 import { discordTime } from "@lib/format";
 import { type ProfileProblem, profileProblem, saveOwnProfile } from "@lib/info";
@@ -24,10 +26,22 @@ export default defineCommand({
 			options: [{ name: "user", description: "Whose profile. Defaults to you.", type: "user" }],
 			async run(interaction) {
 				const target = interaction.options.getUser("user") ?? interaction.user;
+				await interaction.deferReply();
 				const profile = await getProfile(target.id);
-				if (!profile) throw new UserFacingError(`${target.username} لم يضع ملفاً لمحة بعد.`);
+				if (!profile) throw new UserFacingError(`${target.username} لم ينشئ ملفاً شخصياً بعد.`);
 
+				const card = canAttachCard(interaction)
+					? await renderIdentity({
+							kind: "profile",
+							design: await getCardDesign(interaction.guildId),
+							displayName: target.displayName,
+							avatarUrl: target.displayAvatarURL({ extension: "png", size: 256 }),
+							caption: profile.about.replace(/\s+/gu, " "),
+							detail: profile.favouriteSong.replace(/\s+/gu, " "),
+						})
+					: null;
 				await reply(interaction, {
+					files: card ? [card] : [],
 					embeds: [
 						embed({
 							category: "info",
@@ -35,8 +49,8 @@ export default defineCommand({
 							description: profile.about,
 							fields: [
 								{ name: "الأغنية المفضلة", value: profile.favouriteSong, inline: true },
-								{ name: "اللعبة المفضلة", value: profile.favouriteGame ?? "Not set", inline: true },
-								{ name: "الهوايات", value: profile.hobbies ?? "Not set", inline: true },
+								{ name: "اللعبة المفضلة", value: profile.favouriteGame ?? "غير محدد", inline: true },
+								{ name: "الهوايات", value: profile.hobbies ?? "غير محدد", inline: true },
 								{
 									name: "عيد الميلاد",
 									value: profile.birthday !== null ? discordTime(profile.birthday, "D") : "غير محدد",
@@ -44,7 +58,7 @@ export default defineCommand({
 								},
 								{ name: "إنشاء الملف", value: discordTime(profile.createdAt, "R"), inline: true },
 							],
-							thumbnail: target.displayAvatarURL({ size: 512 }),
+							...(card ? { image: "attachment://profile.png" } : {}),
 						}),
 					],
 				});
